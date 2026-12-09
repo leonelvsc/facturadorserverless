@@ -18,6 +18,7 @@
     "serve:dist": "node tools/serve-dist.mjs"
   },
   "private": true,
+  "license": "MIT",
   "packageManager": "npm@11.21.3",
   "dependencies": {
     "@angular/common": "^22.3.0",

@@ -286,3 +286,7 @@ identity for both functions; the certificate gate is what protects them. A funct
 - **Events are signed, but not chained by hash.** A member can hold events back without the others noticing.
 - **The signing key lives in IndexedDB**, as a non-extractable `CryptoKey`. That protects it from export through the
   browser, not from someone with access to the user's profile on disk who can run code in the page's origin.
+
+## License
+
+[MIT](LICENSE)

@@ -1,6 +1,7 @@
 {
   "name": "facturador-functions",
   "private": true,
+  "license": "MIT",
   "main": "lib/index.js",
   "engines": { "node": "22" },
   "scripts": {
