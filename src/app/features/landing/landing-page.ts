@@ -1,15 +1,19 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LangToggle } from '../../core/i18n/lang-toggle';
+import { ThemeToggle } from '../../core/theme/theme-toggle';
 import { tr } from '../../core/i18n/tr';
 import { Workspace, WorkspaceService } from '../../core/workspace';
 
 @Component({
   selector: 'app-landing-page',
-  imports: [LangToggle, RouterLink],
+  imports: [LangToggle, RouterLink, ThemeToggle],
   template: `
     <main class="landing">
-      <app-lang-toggle class="lang" />
+      <div class="prefs">
+        <app-lang-toggle />
+        <app-theme-toggle />
+      </div>
       <h1>Facturador</h1>
       <p class="lead">
         {{ tr('Un punto de venta que emite facturas electrónicas de AFIP desde tu navegador. Tus datos y tu clave quedan en este dispositivo.') }}

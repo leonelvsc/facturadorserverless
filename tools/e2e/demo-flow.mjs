@@ -357,6 +357,7 @@ try {
     });
     assert.ok(m.scrollWidth <= m.innerWidth, `${width} px: no sideways scroll (scrollWidth ${m.scrollWidth} > ${m.innerWidth})`);
     assert.ok(m.menu, `${width} px: "Menú" fully in view`);
+    assert.ok(await narrow.$eval('app-theme-toggle button', (b) => b.checkVisibility()), `${width} px: the theme button shows`);
     assert.ok(m.search, `${width} px: the search fully in view`);
     for (const p of m.pills) {
       assert.ok(p.whole, `${width} px: "${p.t}" shows its whole text`);
@@ -365,6 +366,39 @@ try {
     await shot(narrow, `08-venta-${width}`);
   }
   await narrow.close();
+  current = page1;
+
+  // The theme toggle, with the system light: dark is pinned and survives a reload (the inline script in index.html runs
+  // under the CSP), axe passes, and the next toggle goes back to the system and forgets the choice.
+  step = '8b theme'; console.log('step', step);
+  const themed = await newPage(run.browser, { scheme: 'light' });
+  current = themed;
+  const cspErrors = [];
+  themed.on('console', (m) => /Content Security Policy/.test(m.text()) && cspErrors.push(m.text()));
+  await themed.goto(`${BASE}/comprobantes`, { waitUntil: 'networkidle0' });
+  await themed.waitForSelector('app-theme-toggle button');
+  const looks = () =>
+    themed.evaluate(() => ({
+      meta: document.querySelector('meta[name="color-scheme"]').content,
+      stored: localStorage.getItem('fac.color-scheme'),
+      paper: getComputedStyle(document.body).backgroundColor,
+      label: [...document.querySelectorAll("app-theme-toggle span")].find((s) => getComputedStyle(s).display !== "none")?.textContent.trim(),
+    }));
+  assert.deepEqual(await looks(), { meta: 'light dark', stored: null, paper: 'rgb(238, 241, 244)', label: 'Cambiar al tema oscuro' });
+  await themed.click('app-theme-toggle button');
+  await themed.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 23, 36)');
+  await themed.reload({ waitUntil: 'networkidle0' });
+  await themed.waitForSelector('app-theme-toggle button');
+  assert.deepEqual(await looks(), { meta: 'dark', stored: 'dark', paper: 'rgb(15, 23, 36)', label: 'Cambiar al tema claro' });
+  assert.deepEqual(cspErrors, [], 'the inline theme script runs under the CSP');
+  await themed.evaluate(axeSource);
+  const { violations } = await themed.evaluate(() => globalThis.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } }));
+  assert.deepEqual(violations.map((v) => v.id), [], 'axe passes with dark pinned over a light system');
+  await shot(themed, '08b-theme-dark');
+  await themed.click('app-theme-toggle button');
+  await themed.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(238, 241, 244)');
+  assert.deepEqual(await looks(), { meta: 'light dark', stored: null, paper: 'rgb(238, 241, 244)', label: 'Cambiar al tema oscuro' });
+  await themed.close();
   current = page1;
 
   // Durability: once the page shows sync on (turnOn's save resolved, the state card replaced the form), closing the tab

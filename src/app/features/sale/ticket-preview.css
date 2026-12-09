@@ -1,27 +1,17 @@
 /* Thermal paper keeps its own light palette in both themes (dimmed in dark mode to cut glare). */
 :host {
-  --tp-paper: #fdfdfc;
-  --tp-box: #ffffff;
+  --tp-paper: light-dark(#fdfdfc, #e3e8ed);
+  --tp-box: light-dark(#ffffff, #eef1f4);
   --tp-ink: #101c2e;
-  --tp-dim: #4d5b6c;
-  --tp-rule: #c5ced8;
+  --tp-dim: light-dark(#4d5b6c, #45515e);
+  --tp-rule: light-dark(#c5ced8, #a7b3bf);
   --tp-focus: #00666c;
-  --tp-flash: #d3eeee;
-  --tp-shadow: rgb(16 28 46 / 0.16);
+  --tp-flash: light-dark(#d3eeee, #bfe3e4);
+  --tp-shadow: light-dark(rgb(16 28 46 / 0.16), rgb(0 0 0 / 0.55));
   --z: 7px;
   display: flex;
   flex-direction: column;
   min-block-size: 0;
-}
-@media (prefers-color-scheme: dark) {
-  :host {
-    --tp-paper: #e3e8ed;
-    --tp-box: #eef1f4;
-    --tp-dim: #45515e;
-    --tp-rule: #a7b3bf;
-    --tp-flash: #bfe3e4;
-    --tp-shadow: rgb(0 0 0 / 0.55);
-  }
 }
 
 .paper {

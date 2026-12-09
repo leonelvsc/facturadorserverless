@@ -33,6 +33,10 @@ export const en = {
   'AFIP ya emitió un ticket de acceso vigente para este certificado y servicio':
     'AFIP already issued an access ticket for this certificate and service, and it is still valid',
 
+  // core/theme/theme-toggle.ts
+  'Cambiar al tema oscuro': 'Switch to dark theme',
+  'Cambiar al tema claro': 'Switch to light theme',
+
   // core/afip-context.ts
   'No hay un espacio de trabajo elegido': 'No workspace is chosen',
   'AFIP simulado (en tu navegador)': 'Simulated AFIP (in your browser)',

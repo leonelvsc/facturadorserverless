@@ -1,40 +1,33 @@
 :root {
-  --paper: #eef1f4;
-  --sheet: #f8fafb;
-  --ink: #101c2e;
-  --graphite: #4d5b6c;
-  --rule: #c5ced8;
-  --signal: #e59a00;
-  --signal-ink: #8a5a00;
-  --trace: #007f86;
-  --trace-ink: #00666c;
-  --alert: #c0392b;
-  --sheet-raised: #ffffff;
-  --signal-wash: #fff4dc;
-  --signal-edge: #f1c76a;
-  --trace-wash: #e3f3f3;
-  --on-trace: #ffffff;
+  /* The system's theme, unless the theme toggle pins one in <meta name="color-scheme"> (core/theme). */
+  color-scheme: light dark;
+
+  /* Color: light is the datasheet, dark is the scope. */
+  --paper: light-dark(#eef1f4, #0f1724);
+  --sheet: light-dark(#f8fafb, #162133);
+  --ink: light-dark(#101c2e, #e6ecf2);
+  --graphite: light-dark(#4d5b6c, #9aa8b8);
+  --rule: light-dark(#c5ced8, #2a3a50);
+  --signal: light-dark(#e59a00, #ffb224);
+  --signal-ink: light-dark(#8a5a00, #ffc457);
+  --trace: light-dark(#007f86, #2ec4c9);
+  --trace-ink: light-dark(#00666c, #5fd6da);
+  --alert: light-dark(#c0392b, #ff7a6b);
+  --sheet-raised: light-dark(#ffffff, #1d2b42);
+  --signal-wash: light-dark(#fff4dc, #33270d);
+  --signal-edge: light-dark(#f1c76a, #7a5a14);
+  --trace-wash: light-dark(#e3f3f3, #123238);
+  --on-trace: light-dark(#ffffff, #0f1724);
 
   --font-text: 'Archivo Variable', system-ui, sans-serif;
   --font-mono: 'Martian Mono Variable', ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0f1724;
-    --sheet: #162133;
-    --ink: #e6ecf2;
-    --graphite: #9aa8b8;
-    --rule: #2a3a50;
-    --signal: #ffb224;
-    --signal-ink: #ffc457;
-    --trace: #2ec4c9;
-    --trace-ink: #5fd6da;
-    --alert: #ff7a6b;
-    --sheet-raised: #1d2b42;
-    --signal-wash: #33270d;
-    --signal-edge: #7a5a14;
-    --trace-wash: #123238;
-    --on-trace: #0f1724;
-  }
+/* The meta alone would lose to the declaration above, so it is mapped back to the property. Without script the meta stays
+   "light dark" and the system decides. */
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
 }

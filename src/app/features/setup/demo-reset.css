@@ -52,13 +52,8 @@ h1 {
 .btn-danger {
   border-color: var(--alert);
   background: var(--alert);
-  color: #fff;
+  color: light-dark(#fff, #0f1724);
 }
 .btn-danger:hover:not(:disabled) {
   border-color: var(--ink);
-}
-@media (prefers-color-scheme: dark) {
-  .btn-danger {
-    color: #0f1724;
-  }
 }

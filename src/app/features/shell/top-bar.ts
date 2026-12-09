@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LangToggle } from '../../core/i18n/lang-toggle';
+import { ThemeToggle } from '../../core/theme/theme-toggle';
 import { type Source, tr } from '../../core/i18n/tr';
 import { WorkspaceService } from '../../core/workspace';
 import { DebugUi } from '../debug/debug-ui';
@@ -28,7 +29,7 @@ type Mode = 'demo' | 'homo' | 'prod';
 
 @Component({
   selector: 'app-top-bar',
-  imports: [LangToggle, NgTemplateOutlet, RouterLink, RouterLinkActive],
+  imports: [LangToggle, NgTemplateOutlet, RouterLink, RouterLinkActive, ThemeToggle],
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.css',
 })

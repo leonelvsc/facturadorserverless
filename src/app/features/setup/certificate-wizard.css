@@ -148,18 +148,13 @@ h4 {
   block-size: 20px;
   border-radius: 50%;
   background: var(--alert);
-  color: #fff;
+  color: light-dark(#fff, #0f1724);
   font-size: 0.75rem;
   font-weight: 700;
 }
 .report li.ok .mark {
   background: var(--trace-ink);
   color: var(--on-trace);
-}
-@media (prefers-color-scheme: dark) {
-  .report .mark {
-    color: #0f1724;
-  }
 }
 
 .blocked {

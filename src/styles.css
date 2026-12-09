@@ -31,6 +31,13 @@ kbd {
   font-stretch: 85%;
 }
 
+/* The theme toggle's reveal (core/theme): the new theme grows in a circle over the old one, without the default fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;

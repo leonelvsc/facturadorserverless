@@ -18,7 +18,8 @@ registers in sync directly between them over WebRTC.
   name, not even when it relays the other's changes.
 - **The tax agency's certificate stays on the device.** Keys, certificate requests and CMS signatures are made with Web
   Crypto and PKI.js. The private key is never exportable.
-- **English and Spanish**, WCAG 2.2 AA, light and dark.
+- **English and Spanish**, WCAG 2.2 AA, and light and dark themes: the system's, or the one chosen with the sun/moon
+  button.
 
 It is a proof of concept. AFIP (now ARCA) is Argentina's tax agency; every invoice needs its authorization code, the CAE.
 A CUIT is a tax ID.
