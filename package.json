@@ -1,6 +1,6 @@
 {
   "name": "facturador",
-  "version": "2026.1208.2",
+  "version": "2026.1208.3",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
