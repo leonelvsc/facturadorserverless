@@ -1,0 +1,172 @@
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--sheet);
+  border-block-end: 1px solid var(--rule);
+}
+
+.logo {
+  color: var(--ink);
+  font-weight: 750;
+  font-stretch: 115%;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  margin-inline-end: 6px;
+  text-decoration: none;
+}
+
+.badge {
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.badge.demo {
+  color: var(--signal-ink);
+  background: var(--signal-wash);
+  border-color: var(--signal-edge);
+}
+.badge.homo {
+  color: var(--trace-ink);
+  background: var(--trace-wash);
+  border-color: var(--trace);
+}
+.badge.prod {
+  border-color: var(--alert);
+}
+
+/* A page's actions wrap to more lines rather than squeeze: what does not fit (e.g. the caja buttons on /venta) goes
+   to the next line, so the search keeps its width and the bar never gets wider than the window. */
+.actions {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+/* On narrow screens a page's actions (e.g. the sale search) get their own row, shared with the Debug switch. */
+@media (width < 900px) {
+  .top:has(.actions:not(:empty)) .actions {
+    order: 1;
+    flex: 1 1 calc(100% - 92px);
+  }
+  .top:has(.actions:not(:empty)) .switch {
+    order: 2;
+  }
+  .site-nav {
+    margin-inline-start: auto;
+  }
+}
+
+/* The Debug switch and the language: two items of the bar, except on a phone next to a page's actions, where they stack
+   beside them instead of taking a row of their own. */
+.tools {
+  display: contents;
+}
+@media (width < 600px) {
+  .top:has(.actions:not(:empty)) .tools {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--graphite);
+  cursor: pointer;
+}
+.switch input {
+  appearance: none;
+  position: relative;
+  inline-size: 30px;
+  block-size: 17px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--graphite);
+  cursor: pointer;
+}
+.switch input::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 13px;
+  block-size: 13px;
+  border-radius: 50%;
+  background: var(--sheet-raised);
+  transition: translate 120ms;
+}
+.switch input:checked {
+  background: var(--trace);
+}
+.switch input:checked::after {
+  translate: 13px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch input::after {
+    transition: none;
+  }
+}
+
+.menu-button {
+  border: 1px solid var(--rule);
+  background: var(--sheet-raised);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: 600 13px var(--font-text);
+  cursor: pointer;
+  anchor-name: --menu-button;
+}
+
+.site-menu {
+  position: fixed;
+  inset: auto;
+  inset-block-start: 3.5rem;
+  inset-inline-end: 1rem;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  min-inline-size: 13rem;
+  max-block-size: calc(100dvh - 5rem);
+  overflow: auto;
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px #0003;
+}
+@supports (top: anchor(bottom)) {
+  .site-menu {
+    inset-block-start: anchor(--menu-button bottom);
+    margin-block-start: 0.5rem;
+  }
+}
+.site-menu a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+}
+.site-menu a:hover {
+  background: var(--paper);
+}
+.site-menu a.current {
+  background: var(--trace-wash);
+  color: var(--trace-ink);
+  font-weight: 600;
+}

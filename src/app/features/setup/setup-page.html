@@ -1,0 +1,63 @@
+<div class="setup">
+  <header class="page-head">
+    <h1>{{ tr('Configuración') }}</h1>
+    <p class="lead">
+      @if (demo()) {
+        {{ tr('Estás en la demo: los datos son de ejemplo y AFIP está simulado en tu navegador.') }}
+      } @else {
+        {{ tr('Tus datos, tu clave y tu certificado quedan en este dispositivo.') }}
+      }
+    </p>
+  </header>
+
+  @if (showJoin()) {
+    <section class="card" aria-labelledby="join-title">
+      <h2 id="join-title">{{ tr('Unirse a un grupo de cajas') }}</h2>
+      <app-join-group (started)="onJoinStarted()" (joined)="onJoined()" />
+    </section>
+  }
+
+  <section class="card" aria-labelledby="empresa-title">
+    <h2 id="empresa-title">{{ tr('Empresa') }}</h2>
+    <app-company-form />
+  </section>
+
+  @if (!demo()) {
+    <section class="card" aria-labelledby="entorno-title">
+      <h2 id="entorno-title">{{ tr('Entorno') }}</h2>
+      <app-environment-picker />
+    </section>
+  }
+
+  <section class="card" aria-labelledby="certificado-title">
+    <h2 id="certificado-title" tabindex="-1" #certificateTitle>{{ tr('Certificado') }}</h2>
+    <app-certificate-wizard #wizard [(report)]="report" [blocked]="certificateBlocked()" (activated)="onCertificateActivated()">
+      <p blockedReason>
+        {{ tr('Para guardar tu clave y tu certificado, primero instalá Facturador: en una pestaña de Safari el navegador puede borrar los datos.') }} <a routerLink="/instalar">{{ tr('Ver cómo instalar') }}</a>
+      </p>
+    </app-certificate-wizard>
+  </section>
+
+  <section class="card" aria-labelledby="pv-title">
+    <h2 id="pv-title">{{ tr('Punto de venta') }}</h2>
+    <app-point-of-sale-picker [(report)]="report" />
+  </section>
+
+  <section class="card" aria-labelledby="backups-title">
+    <h2 id="backups-title">{{ tr('Backups') }}</h2>
+    <app-backup-panel (restored)="onRestored(wizard)" />
+  </section>
+
+  <section class="card" aria-labelledby="storage-title">
+    <h2 id="storage-title">{{ tr('Almacenamiento') }}</h2>
+    <app-storage-panel />
+    <p class="lead"><a routerLink="/instalar">{{ tr('Cómo instalar Facturador') }}</a></p>
+  </section>
+
+  @if (demo()) {
+    <section class="card" aria-labelledby="demo-title">
+      <h2 id="demo-title">{{ tr('Demo') }}</h2>
+      <app-demo-reset (resetDone)="onDemoReset(wizard)" />
+    </section>
+  }
+</div>

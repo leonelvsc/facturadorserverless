@@ -1,0 +1,48 @@
+.setup {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 52rem;
+  margin: 0 auto;
+  padding-block-end: 32px;
+}
+.page-head {
+  display: grid;
+  gap: 4px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 750;
+  font-stretch: 110%;
+}
+.lead {
+  margin: 0;
+  color: var(--graphite);
+}
+.card {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--sheet);
+}
+h2 {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  font-stretch: 105%;
+}
+/* The certificate heading takes focus after a join: visible for keyboard users only. */
+h2:focus {
+  outline: none;
+}
+h2:focus-visible {
+  outline: 2px solid var(--trace);
+  outline-offset: 4px;
+}
+@media (width < 600px) {
+  .card {
+    padding: 14px;
+  }
+}

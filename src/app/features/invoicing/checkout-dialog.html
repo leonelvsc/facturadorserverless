@@ -1,0 +1,162 @@
+<dialog
+  #dialog
+  id="checkout"
+  class="checkout"
+  aria-labelledby="checkout-title"
+  [attr.closedby]="phase() === 'issuing' ? 'none' : 'closerequest'"
+  (cancel)="onCancel($event)"
+  (close)="onClose()"
+>
+  <header class="head">
+    <h1 id="checkout-title" tabindex="-1">{{ title() }}</h1>
+    @if (phase() !== 'issuing') {
+      <form method="dialog">
+        <button type="submit" class="close" [attr.aria-label]="tr('Cerrar')">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </form>
+    }
+  </header>
+
+  @if (view(); as r) {
+    <section class="result" aria-labelledby="checkout-title">
+      @if (demo()) {
+        <p class="demo-note">{{ tr('Demo: AFIP simulado · sin validez fiscal') }}</p>
+      }
+      <div id="result-summary" class="stamp">
+        <span class="letter" aria-hidden="true">{{ r.letter }}</span>
+        <p class="kind">
+          {{ r.title }}
+          <strong class="number">{{ r.number }}</strong>
+        </p>
+      </div>
+
+      <div class="facts-qr">
+        <dl class="facts">
+          <div>
+            <dt>CAE</dt>
+            <dd class="mono">{{ r.cae }}</dd>
+          </div>
+          <div>
+            <dt>{{ tr('Vto. CAE') }}</dt>
+            <dd>{{ r.caeVto }}</dd>
+          </div>
+          <div>
+            <dt>{{ tr('Cliente') }}</dt>
+            <dd>{{ r.receiver }}</dd>
+          </div>
+          <div>
+            <dt>{{ tr('Total') }}</dt>
+            <dd class="amount">{{ r.total }}</dd>
+          </div>
+        </dl>
+        <canvas #qr class="qr" width="168" height="168" role="img" [attr.aria-label]="tr('Código QR de AFIP del comprobante')"></canvas>
+      </div>
+
+      <div class="doc-actions" role="group" [attr.aria-label]="tr('Comprobante')">
+        <button type="button" class="btn" (click)="downloadPdf()">{{ tr('Descargar PDF') }}</button>
+        <button type="button" class="btn" (click)="downloadTicket()">{{ tr('Ticket 80 mm') }}</button>
+        <button type="button" class="btn" (click)="share()">{{ tr('Compartir') }}</button>
+        <button type="button" class="btn" (click)="print()">{{ tr('Imprimir') }}</button>
+      </div>
+      <p class="notice" role="status">{{ notice() }}</p>
+
+      <form method="dialog" class="actions">
+        <button type="submit" id="checkout-new" class="btn btn-primary" aria-describedby="result-summary">{{ tr('Nueva venta') }}</button>
+      </form>
+    </section>
+  } @else {
+    <form class="pay" novalidate aria-labelledby="checkout-title" (submit)="onSubmit($event)">
+      <p class="summary">
+        <span class="client">{{ clientName() }}</span>
+        <strong class="amount">{{ total() }}</strong>
+      </p>
+
+      @if (phase() === 'issuing') {
+        <app-issue-progress [step]="invoices.step()" />
+        <p class="wait">{{ tr('No cierres esta ventana mientras AFIP responde.') }}</p>
+      } @else {
+        <fieldset class="methods">
+          <legend>{{ tr('Medio de pago') }}</legend>
+          <div class="options">
+            @for (m of methods; track m.id) {
+              <div class="option">
+                <input type="radio" [id]="'pay-' + m.id" [value]="m.id" [formField]="form.payment" />
+                <label [for]="'pay-' + m.id">{{ tr(m.label) }}</label>
+              </div>
+            }
+          </div>
+        </fieldset>
+
+        @if (needsId()) {
+          <fieldset class="receiver">
+            <legend>{{ tr('Documento del cliente') }}</legend>
+            <p id="receiver-hint" class="hint">{{ tr('Desde {0}, AFIP pide el DNI o el CUIT del consumidor final.', threshold) }}</p>
+            <div class="row">
+              <div class="field">
+                <label for="co-tipo">{{ tr('Tipo') }}</label>
+                <select id="co-tipo" [formField]="form.docTipo">
+                  <option [value]="dni">DNI</option>
+                  <option [value]="cuit">CUIT</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="co-nro">{{ tr('Número') }}</label>
+                <input
+                  id="co-nro"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  autofocus
+                  aria-describedby="receiver-hint co-nro-error"
+                  [attr.aria-invalid]="errorOf(form.docNro) ? 'true' : null"
+                  [formField]="form.docNro"
+                />
+                <p id="co-nro-error" class="error" aria-live="polite">{{ errorOf(form.docNro) }}</p>
+              </div>
+            </div>
+          </fieldset>
+        }
+
+        @if (problem(); as p) {
+          <div id="checkout-problem" class="problem" role="alert">
+            <p class="problem-title">{{ p.title }}</p>
+            @if (p.messages.length) {
+              <ul>
+                @for (m of p.messages; track $index) {
+                  <li>
+                    @if (m.code !== null) {
+                      <code>{{ m.code }}</code>
+                    }
+                    {{ m.msg }}
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+
+        <div class="actions">
+          <button type="button" id="checkout-cancel" class="btn" (click)="close()">
+            {{ problem() && !problem()!.canRetry ? tr('Cerrar') : tr('Cancelar') }}
+          </button>
+          @if (!problem() || problem()!.canRetry) {
+            <button
+              type="submit"
+              id="checkout-submit"
+              class="btn btn-primary"
+              [attr.autofocus]="needsId() ? null : ''"
+              [attr.aria-describedby]="problem() ? 'checkout-problem' : null"
+            >
+              {{ problem() ? tr('Reintentar') : tr('Facturar {0}', total()) }}
+            </button>
+          }
+        </div>
+      }
+    </form>
+  }
+</dialog>

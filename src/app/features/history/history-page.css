@@ -1,0 +1,17 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.filters .field {
+  flex: 1 1 10rem;
+}
+/* "$ 50.550,00" must not break after the sign. */
+td.num {
+  white-space: nowrap;
+}
+.messages {
+  margin: 0;
+  padding-inline-start: 18px;
+}

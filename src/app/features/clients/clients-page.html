@@ -1,0 +1,160 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>{{ tr('Clientes') }}</h1>
+      <p class="lead">{{ tr('Para facturar a nombre de alguien. El consumidor final no necesita datos.') }}</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openEdit(null)">{{ tr('Nuevo cliente') }}</button>
+  </header>
+
+  <div class="toolbar">
+    <div class="field grow">
+      <label for="c-search">{{ tr('Buscar cliente') }}</label>
+      <input
+        id="c-search"
+        type="search"
+        autocomplete="off"
+        [placeholder]="tr('Nombre, CUIT o DNI')"
+        [value]="query()"
+        (input)="onSearch($event)"
+      />
+    </div>
+  </div>
+  <p class="notice" role="status">{{ notice() }}</p>
+
+  @if (!loaded()) {
+    <p class="lead">{{ tr('Cargando clientes…') }}</p>
+  } @else if (visible().length === 0) {
+    <div class="empty">
+      @if (clients().length === 0) {
+        <h2>{{ tr('Todavía no hay clientes') }}</h2>
+        <p class="lead">{{ tr('Cargá el primero para facturarle con sus datos.') }}</p>
+        <button type="button" class="btn btn-primary" (click)="openEdit(null)">{{ tr('Nuevo cliente') }}</button>
+      } @else {
+        <h2>{{ tr('Sin resultados') }}</h2>
+        <p class="lead">{{ tr('Ningún cliente coincide con “{0}”.', query()) }}</p>
+      }
+    </div>
+  } @else {
+    <div class="table-wrapper" role="region" aria-labelledby="c-caption" tabindex="0">
+      <table>
+        <caption id="c-caption" class="visually-hidden">
+          {{ tr('Clientes ({0})', visible().length) }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ tr('Nombre') }}</th>
+            <th scope="col">{{ tr('Documento') }}</th>
+            <th scope="col">{{ tr('Condición frente al IVA') }}</th>
+            <th scope="col">{{ tr('Correo') }}</th>
+            <th scope="col"><span class="visually-hidden">{{ tr('Acciones') }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of visible(); track c.id) {
+            <tr>
+              <th scope="row">{{ clientName(c.razonSocial) }}</th>
+              <td [attr.data-label]="tr('Documento')">{{ documentLabel(c) ?? tr('Sin identificar') }}</td>
+              <td [attr.data-label]="tr('Condición')">{{ tr(conditionLabel(c.condicionIvaReceptorId)) }}</td>
+              <td [attr.data-label]="tr('Correo')">{{ c.email }}</td>
+              <td class="row-actions">
+                @if (!c.isDefault) {
+                  <button type="button" class="btn btn-small" (click)="openEdit(c)">
+                    {{ tr('Editar') }}<span class="visually-hidden"> {{ clientName(c.razonSocial) }}</span>
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<dialog #dialog class="modal" aria-labelledby="ce-title" closedby="closerequest">
+  <div class="head">
+    <h2 id="ce-title">{{ editing() ? tr('Editar cliente') : tr('Nuevo cliente') }}</h2>
+  </div>
+  <form class="body" novalidate (submit)="onSubmit($event)">
+    <div class="grid-2">
+      <div class="field">
+        <label for="ce-tipo">{{ tr('Tipo de documento') }}</label>
+        <select id="ce-tipo" [formField]="form.docTipo">
+          <option [value]="cuit">CUIT</option>
+          <option [value]="cuil">{{ tr('CUIL') }}</option>
+          <option [value]="dni">DNI</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ce-nro">{{ tr('Número') }}</label>
+        <input
+          id="ce-nro"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          spellcheck="false"
+          autofocus
+          [attr.aria-invalid]="errorOf(form.docNro) ? 'true' : null"
+          aria-describedby="ce-nro-error"
+          [formField]="form.docNro"
+        />
+        <p id="ce-nro-error" class="error">{{ errorOf(form.docNro) }}</p>
+      </div>
+    </div>
+    <div class="actions start">
+      <button type="button" class="btn" [disabled]="looking()" (click)="lookup()">
+        {{ looking() ? tr('Buscando…') : tr('Buscar en AFIP') }}
+      </button>
+    </div>
+    <p class="notice" role="status">
+      {{ lookupMessage() }}
+      @if (needsIdentity()) {
+        <a routerLink="/configuracion" (click)="close()">{{ tr('Configuración') }}</a>.
+      }
+    </p>
+    <div class="field">
+      <label for="ce-razon">{{ tr('Razón social o nombre') }}</label>
+      <input
+        id="ce-razon"
+        type="text"
+        autocomplete="off"
+        [attr.aria-invalid]="errorOf(form.razonSocial) ? 'true' : null"
+        aria-describedby="ce-razon-error"
+        [formField]="form.razonSocial"
+      />
+      <p id="ce-razon-error" class="error">{{ errorOf(form.razonSocial) }}</p>
+    </div>
+    <div class="field">
+      <label for="ce-cond">{{ tr('Condición frente al IVA') }}</label>
+      <select id="ce-cond" [formField]="form.condicion">
+        @for (c of conditions; track c.id) {
+          <option [value]="c.id">{{ tr(c.label) }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="ce-dom">{{ tr('Domicilio') }} <span class="optional">{{ tr('(opcional)') }}</span></label>
+      <input id="ce-dom" type="text" autocomplete="off" [formField]="form.domicilio" />
+    </div>
+    <div class="field">
+      <label for="ce-mail">{{ tr('Correo') }} <span class="optional">{{ tr('(opcional)') }}</span></label>
+      <input
+        id="ce-mail"
+        type="email"
+        autocomplete="off"
+        [attr.aria-invalid]="errorOf(form.email) ? 'true' : null"
+        aria-describedby="ce-mail-error"
+        [formField]="form.email"
+      />
+      <p id="ce-mail-error" class="error">{{ errorOf(form.email) }}</p>
+    </div>
+    @if (saveError()) {
+      <div class="alert" role="alert"><p>{{ saveError() }}</p></div>
+    }
+    <div class="actions">
+      <button type="button" class="btn" (click)="close()">{{ tr('Cancelar') }}</button>
+      <button type="submit" class="btn btn-primary">{{ tr('Guardar') }}</button>
+    </div>
+  </form>
+</dialog>

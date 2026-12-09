@@ -1,0 +1,61 @@
+/* Builds on admin.css (page, table, badges, alert, facts) and setup-form.css (fields, radio tiles, notes). */
+.sync {
+  max-inline-size: 52rem;
+}
+.card {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--sheet);
+}
+.card h2:focus {
+  outline: none;
+}
+.card h2:focus-visible {
+  outline: 2px solid var(--trace);
+  outline-offset: 4px;
+}
+.actions {
+  justify-content: flex-start;
+}
+.pairing-code {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--graphite);
+  border-radius: 8px;
+  background: var(--sheet-raised);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.conflicts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 18px;
+}
+.note a {
+  color: inherit;
+}
+.live-link {
+  margin: 0;
+}
+.live-link a {
+  color: var(--trace-ink);
+  font-weight: 600;
+}
+.consequences {
+  display: grid;
+  gap: 8px;
+}
+.consequences p {
+  margin: 0;
+}
+@media (width < 600px) {
+  .card {
+    padding: 14px;
+  }
+}

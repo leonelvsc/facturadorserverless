@@ -1,0 +1,150 @@
+<section class="drawer" role="region" [attr.aria-label]="tr('Depuración de AFIP')" [style.block-size.dvh]="heightPct()" (keydown.escape)="close()">
+  <div
+    class="handle"
+    role="separator"
+    aria-orientation="horizontal"
+    [attr.aria-label]="tr('Alto del panel de depuración')"
+    tabindex="0"
+    [attr.aria-valuenow]="heightPct()"
+    [attr.aria-valuemin]="MIN_PCT"
+    [attr.aria-valuemax]="MAX_PCT"
+    [attr.aria-valuetext]="heightPct() + '% de la pantalla'"
+    (pointerdown)="dragStart($event)"
+    (pointermove)="dragMove($event)"
+    (pointerup)="dragEnd($event)"
+    (pointercancel)="dragEnd($event)"
+    (keydown)="handleKey($event)"
+  ></div>
+
+  <header>
+    <h2>{{ tr('Depuración de AFIP') }}</h2>
+    <p class="hint">{{ tr('Lo que sale de tu navegador, tal cual.') }}</p>
+    <span class="spacer"></span>
+    @if (sensitive()) {
+      <label class="reveal">
+        <input type="checkbox" [checked]="reveal()" (change)="reveal.set(revealBox.checked)" #revealBox />
+        {{ tr('Mostrar credenciales') }}
+      </label>
+    }
+    <button type="button" (click)="recorder.clear()" [disabled]="exchanges().length === 0">{{ tr('Limpiar') }}</button>
+    <button type="button" (click)="close()">{{ tr('Cerrar') }}</button>
+  </header>
+
+  <div class="body">
+    <div class="list">
+      <div class="scroll" tabindex="0" role="region" [attr.aria-label]="tr('Intercambios con AFIP')">
+        <table>
+          <caption class="sr-only">{{ tr('Intercambios con AFIP, el más reciente primero') }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ tr('Hora') }}</th>
+              <th scope="col">{{ tr('Operación') }}</th>
+              <th scope="col">{{ tr('Destino') }}</th>
+              <th scope="col"><span aria-hidden="true">↑</span><span class="sr-only">{{ tr('Bytes enviados') }}</span> {{ tr('bytes') }}</th>
+              <th scope="col"><span aria-hidden="true">↓</span><span class="sr-only">{{ tr('Bytes recibidos') }}</span> {{ tr('bytes') }}</th>
+              <th scope="col">ms</th>
+              <th scope="col">{{ tr('Estado') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (x of rows(); track x.id) {
+              <tr [class.selected]="x.id === selected()?.id">
+                <th scope="row">
+                  <button type="button" [attr.aria-current]="x.id === selected()?.id ? 'true' : null" (click)="select(x.id)">
+                    {{ x.startedAt | date: 'HH:mm:ss' }}
+                  </button>
+                </th>
+                <td class="mono">{{ x.operation }}</td>
+                <td>{{ x.destination }}</td>
+                <td class="num">{{ x.bytesSent }}</td>
+                <td class="num">{{ x.bytesReceived }}</td>
+                <td class="num">{{ x.durationMs ?? '—' }}</td>
+                <td [class.bad]="isBad(x)">{{ statusOf(x) }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty">{{ tr('Todavía no hubo intercambios con AFIP.') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (simulator(); as sim) {
+        <section class="sim" aria-labelledby="sim-title">
+          <h3 id="sim-title">{{ tr('Simulador') }}</h3>
+          <div class="sim-actions">
+            <button type="button" (click)="arm(sim, 'reject')">{{ tr('Simular rechazo') }}</button>
+            <button type="button" (click)="arm(sim, 'fail')">{{ tr('Simular caída') }}</button>
+          </div>
+          <p class="hint" role="status">{{ armed() }}</p>
+        </section>
+      }
+    </div>
+
+    <div class="detail">
+      @if (selected(); as x) {
+        <div class="tablist" role="tablist" [attr.aria-label]="tr('Detalle del intercambio')" (keydown)="tabKey($event)">
+          @for (t of tabs(); track t.id) {
+            <button
+              type="button"
+              role="tab"
+              [id]="'dbg-tab-' + t.id"
+              [attr.aria-selected]="t.id === activeId()"
+              [attr.tabindex]="t.id === activeId() ? 0 : -1"
+              (click)="activeTab.set(t.id)"
+            >
+              {{ t.label }}
+            </button>
+          }
+        </div>
+        <div class="panel" role="tabpanel" tabindex="0" [attr.aria-labelledby]="'dbg-tab-' + activeId()">
+          @switch (activeId()) {
+            @case ('soap') {
+              <pre>{{ request() }}</pre>
+            }
+            @case ('relay') {
+              <h3>{{ tr('Encabezados agregados') }}</h3>
+              <pre>{{ relayHeaders() }}</pre>
+              <h3>{{ tr('Texto firmado') }}</h3>
+              @if (signedText.hasValue()) {
+                <pre>{{ signedText.value() }}</pre>
+              }
+              <p class="muted">
+                {{ tr('El relay solo reenvía a AFIP pedidos firmados, con la clave privada no exportable, por un certificado emitido por AFIP para este entorno.') }}
+              </p>
+            }
+            @case ('response') {
+              @if (response(); as body) {
+                <pre>{{ body }}</pre>
+              } @else {
+                <p class="muted">{{ x.error ? tr('Sin respuesta: {0}.', x.error) : tr('Sin respuesta.') }}</p>
+              }
+            }
+            @case ('tra') {
+              @if (decoded(); as c) {
+                <pre>{{ pretty(c.contentText) }}</pre>
+              } @else {
+                <p class="muted">{{ cmsMessage() }}</p>
+              }
+            }
+            @case ('cms') {
+              <pre class="b64">{{ x.cmsBase64 }}</pre>
+            }
+            @case ('decoded') {
+              @if (decoded(); as c) {
+                <app-cms-view [summary]="c" />
+              } @else {
+                <p class="muted">{{ cmsMessage() }}</p>
+              }
+            }
+          }
+        </div>
+      } @else {
+        <p class="muted pad">{{ tr('Elegí un intercambio para ver su detalle.') }}</p>
+      }
+    </div>
+  </div>
+
+  <footer>{{ tr('Nunca salió del navegador: clave privada (no exportable).') }}</footer>
+</section>

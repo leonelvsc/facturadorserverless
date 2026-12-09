@@ -1,0 +1,302 @@
+/* Thermal paper keeps its own light palette in both themes (dimmed in dark mode to cut glare). */
+:host {
+  --tp-paper: #fdfdfc;
+  --tp-box: #ffffff;
+  --tp-ink: #101c2e;
+  --tp-dim: #4d5b6c;
+  --tp-rule: #c5ced8;
+  --tp-focus: #00666c;
+  --tp-flash: #d3eeee;
+  --tp-shadow: rgb(16 28 46 / 0.16);
+  --z: 7px;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :host {
+    --tp-paper: #e3e8ed;
+    --tp-box: #eef1f4;
+    --tp-dim: #45515e;
+    --tp-rule: #a7b3bf;
+    --tp-flash: #bfe3e4;
+    --tp-shadow: rgb(0 0 0 / 0.55);
+  }
+}
+
+.paper {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  padding: calc(var(--z) + 14px) 18px calc(var(--z) + 14px);
+  color: var(--tp-ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+  filter: drop-shadow(0 6px 12px var(--tp-shadow));
+}
+/* The paper is a masked layer behind the content, so the zig-zag never clips text or focus rings. */
+.paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tp-paper);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%;
+  -webkit-mask-composite: source-in;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%;
+  mask-composite: intersect;
+}
+.paper:focus-visible {
+  outline: 2px solid var(--trace);
+  outline-offset: 4px;
+}
+.paper :focus-visible {
+  outline-color: var(--tp-focus);
+}
+
+.watermark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  overflow: hidden;
+  color: rgb(16 28 46 / 0.055);
+  font-size: 26px;
+  font-weight: 800;
+  font-stretch: 90%;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Rotated inside an unrotated clip, so it never widens the page. */
+.watermark span {
+  rotate: -28deg;
+}
+
+p {
+  margin: 0;
+}
+
+.fhead {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 0 10px;
+  padding-block-end: 10px;
+  border-block-end: 1px solid var(--tp-rule);
+}
+.emi,
+.cmp {
+  display: grid;
+  min-inline-size: 0;
+  font-size: 11.5px;
+  overflow-wrap: break-word;
+}
+.emi strong {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.cmp {
+  text-align: end;
+}
+.cmp strong {
+  font-size: 13px;
+  font-weight: 700;
+  font-stretch: 110%;
+}
+.emi span,
+.cmp span {
+  color: var(--tp-dim);
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  inline-size: 46px;
+  padding: 4px 0 3px;
+  border: 1.5px solid var(--tp-ink);
+  background: var(--tp-box);
+}
+.letter strong {
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 750;
+}
+.letter small {
+  font-size: 9.5px;
+  color: var(--tp-dim);
+  white-space: nowrap;
+}
+
+.client {
+  padding-block: 8px;
+  border-block-end: 1px dashed var(--tp-rule);
+  font-size: 11.5px;
+}
+.client p + p {
+  color: var(--tp-dim);
+}
+
+.lines {
+  flex: 0 1 auto;
+  min-block-size: 3.5rem;
+  margin-block: 6px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+td {
+  padding: 2px 0;
+  vertical-align: top;
+}
+tr {
+  transition: background-color 700ms ease-out;
+}
+@starting-style {
+  tr {
+    background-color: var(--tp-flash);
+  }
+}
+td.q {
+  inline-size: 3.4rem;
+  padding-inline-end: 4px;
+}
+td.d {
+  padding-block-start: 4px;
+}
+td.d small {
+  display: block;
+  color: var(--tp-dim);
+  font-size: 11px;
+}
+td.a {
+  padding: 4px 0 0 8px;
+  text-align: end;
+  white-space: nowrap;
+}
+td.x {
+  inline-size: 28px;
+  text-align: end;
+}
+.qty {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 26px;
+  margin: 0;
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+.qty:hover {
+  border-color: var(--tp-rule);
+}
+.qty:focus-visible {
+  outline: 2px solid var(--tp-focus);
+  outline-offset: 0;
+  background: var(--tp-box);
+}
+.remove {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tp-dim);
+  cursor: pointer;
+}
+.remove:hover {
+  color: #a8321f;
+  background: rgb(192 57 43 / 0.1);
+}
+
+.empty {
+  padding: 18px 8px;
+  color: var(--tp-dim);
+  text-align: center;
+  text-wrap: pretty;
+}
+.empty kbd {
+  background: var(--tp-box);
+  border-color: var(--tp-rule);
+  color: var(--tp-ink);
+}
+
+.foot {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 6px;
+}
+.breakdown {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding-block-start: 6px;
+  border-block-start: 1px dashed var(--tp-rule);
+  font-size: 11.5px;
+}
+.breakdown div {
+  display: flex;
+  justify-content: space-between;
+}
+.breakdown dt {
+  color: var(--tp-dim);
+}
+.breakdown dd {
+  margin: 0;
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block-start: 8px;
+  border-block-start: 1.5px solid var(--tp-ink);
+}
+.total span {
+  font-weight: 600;
+}
+.total strong {
+  font-size: 24px;
+  font-weight: 750;
+  font-stretch: 110%;
+  letter-spacing: -0.01em;
+}
+.ivac {
+  color: var(--tp-dim);
+  font-size: 11px;
+}
+.cae {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-start: 8px;
+  color: var(--tp-dim);
+  font: 10px/1.4 var(--font-mono);
+}
+.qr {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 46px;
+  block-size: 46px;
+  border: 1.5px dashed var(--tp-rule);
+  font-size: 9px;
+}

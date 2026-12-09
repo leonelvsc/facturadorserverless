@@ -1,0 +1,68 @@
+:host {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-block-size: 100dvh;
+}
+
+main {
+  grid-row: 2;
+  min-block-size: 0;
+  padding: 14px 16px;
+}
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 10;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  translate: 0 -200%;
+}
+.skip-link:focus {
+  translate: 0 0;
+}
+
+.private-banner {
+  margin: 0;
+  padding: 6px 16px;
+  border-block-end: 1px solid var(--signal-edge);
+  background: var(--signal-wash);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.private-block {
+  display: grid;
+  gap: 12px;
+  max-inline-size: 40rem;
+  margin: 24px auto;
+  padding: 18px 20px;
+  border: 2px solid var(--signal-edge);
+  border-radius: 12px;
+  background: var(--signal-wash);
+  color: var(--ink);
+}
+.private-block h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.private-block p {
+  margin: 0;
+}
+.private-block .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.private-block a.btn {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}

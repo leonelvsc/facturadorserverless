@@ -1,0 +1,29 @@
+<a class="skip-link" href="#main" (click)="skipToContent($event, main)">{{ tr('Saltar al contenido') }}</a>
+<div class="chrome">
+  <app-top-bar />
+  @if (demoPrivate()) {
+    <p class="private-banner" role="status">{{ tr('Ventana privada: la demo se borra al cerrarla.') }}</p>
+  }
+  <app-backup-banner />
+</div>
+<main id="main" tabindex="-1" #main>
+  @if (blocked()) {
+    <section class="private-block" aria-labelledby="private-title">
+      <h1 id="private-title">{{ tr('Ventana privada') }}</h1>
+      <p>
+        {{ tr('Estás en una ventana privada: todo lo que cargues se borra al cerrarla. Abrí Facturador en una ventana normal para usarlo con tu CUIT.') }}
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" routerLink="/instalar">{{ tr('Cómo instalar Facturador') }}</a>
+        <button type="button" class="btn" (click)="continueAnyway()">{{ tr('Continuar igual (entiendo el riesgo)') }}</button>
+      </div>
+    </section>
+  } @else {
+    <router-outlet />
+  }
+</main>
+<div class="debug-slot">
+  @if (debug.open()) {
+    <app-debug-drawer />
+  }
+</div>

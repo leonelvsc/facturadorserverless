@@ -1,0 +1,64 @@
+:host {
+  display: grid;
+  gap: 10px;
+}
+.confirm {
+  box-sizing: border-box;
+  inline-size: min(28rem, calc(100vw - 2rem));
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.28);
+}
+.confirm:modal {
+  overscroll-behavior: contain;
+}
+.confirm::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(10 18 30 / 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .confirm[open] {
+    transition:
+      opacity 160ms ease-out,
+      translate 160ms ease-out;
+  }
+  @starting-style {
+    .confirm[open] {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.confirm p {
+  margin: 0 0 16px;
+  color: var(--graphite);
+}
+.confirm form {
+  display: flex;
+  max-inline-size: none;
+}
+.end {
+  justify-content: flex-end;
+}
+.btn-danger {
+  border-color: var(--alert);
+  background: var(--alert);
+  color: #fff;
+}
+.btn-danger:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  .btn-danger {
+    color: #0f1724;
+  }
+}

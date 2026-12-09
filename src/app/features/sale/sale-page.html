@@ -1,0 +1,115 @@
+<!-- Top bar: [F3] client, [F9] search (owned by the product table), [F10] item count, the caja. -->
+<ng-template appPageActions>
+  <button type="button" class="pill pill-client" aria-haspopup="dialog" aria-keyshortcuts="F3" (click)="picker.open()">
+    <kbd aria-hidden="true">F3</kbd>
+    <span class="visually-hidden">{{ tr('Cliente:') }}</span>
+    <span class="pill-text">{{ clientName() }}</span>
+  </button>
+  <ng-container [ngTemplateOutlet]="table.searchField() ?? null" />
+  <button type="button" class="pill pill-count" aria-keyshortcuts="F10" (click)="focusTicket()">
+    <kbd aria-hidden="true">F10</kbd>
+    <span class="pill-text">{{ itemsLabel() }}</span>
+    <span class="visually-hidden">{{ tr(': ir al ticket') }}</span>
+  </button>
+  <a class="pill pill-caja" routerLink="/cierre">{{ tr('Caja abierta') }}</a>
+  <button type="button" class="pill pill-caja" aria-haspopup="dialog" (click)="closeCaja.open($any($event.currentTarget))">
+    {{ tr('Cerrar caja') }}
+  </button>
+</ng-template>
+
+<h1 class="visually-hidden">{{ tr('Venta') }}</h1>
+
+@if (store.error(); as message) {
+  <p class="banner" role="alert">{{ message }}</p>
+}
+
+@if (store.puntoVentaPending()) {
+  <div class="banner banner-lock" role="status">
+    <p>{{ tr('Elegí el punto de venta de esta caja antes de facturar.') }}</p>
+    <a class="btn" routerLink="/configuracion">{{ tr('Elegir el punto de venta') }}</a>
+  </div>
+}
+
+@switch (store.lock()?.kind) {
+  @case ('retry') {
+    <div class="banner banner-lock" role="status">
+      <p>{{ tr('Hay una factura en curso para esta venta. Reintentá para resolverla antes de modificarla.') }}</p>
+      <button type="button" class="btn" (click)="openCheckout()">{{ tr('Reintentar factura') }}</button>
+    </div>
+  }
+  @case ('review') {
+    <div class="banner banner-lock" role="status">
+      <p>
+        {{ tr('AFIP ya tiene el número de la factura de esta venta con otros datos, así que la venta no quedó facturada. Revisala en Comprobantes: si no es esta venta, marcala como revisada y vas a poder facturarla de nuevo.') }}
+      </p>
+      <a class="btn" routerLink="/comprobantes">{{ tr('Ir a Comprobantes') }}</a>
+    </div>
+  }
+  @case ('elsewhere') {
+    <div class="banner banner-lock" role="status">
+      <p>{{ elsewhereMessage() }}</p>
+    </div>
+  }
+}
+
+<div class="sale" [class.sheet-open]="sheetOpen()">
+  <section class="catalog" [attr.aria-label]="tr('Productos')">
+    <app-quick-tiles [tiles]="tiles()" (pick)="addProduct($event)" />
+    <app-product-table #table (add)="add($event)" />
+  </section>
+
+  @if (narrow() && sheetOpen()) {
+    <div class="scrim" aria-hidden="true" (click)="sheetOpen.set(false)"></div>
+  }
+
+  <section class="checkout" [attr.aria-label]="tr('Comprobante')" (keydown.escape)="sheetOpen.set(false)">
+    <button
+      type="button"
+      class="sheet-handle"
+      aria-controls="checkout-body"
+      [attr.aria-expanded]="sheetOpen()"
+      (click)="toggleSheet()"
+    >
+      <span class="grip" aria-hidden="true"></span>
+      <span class="handle-label">{{ tr('Factura {0} · {1}', store.letter(), itemsLabel()) }}</span>
+      <strong class="handle-total">{{ total() }}</strong>
+    </button>
+
+    <div id="checkout-body" class="checkout-body" [attr.inert]="narrow() && !sheetOpen() ? '' : null">
+      <app-ticket-preview
+        class="ticket"
+        [company]="store.company()"
+        [client]="store.client()"
+        [lines]="store.lines()"
+        [totals]="store.totals()"
+        [letter]="store.letter()"
+        [cbteTipo]="store.cbteTipo()"
+        [puntoVentaPending]="store.puntoVentaPending()"
+        [demo]="demo()"
+        (qtyChange)="setQty($event)"
+        (removeLine)="removeLine($event)"
+      />
+      <div class="actions">
+        <button type="button" class="btn" [disabled]="!hasLines() || busy()" (click)="park('open')">{{ tr('Dejar abierto') }}</button>
+        <button type="button" class="btn" [disabled]="!hasLines() || busy()" (click)="park('quote')">{{ tr('Presupuesto') }}</button>
+        <button
+          type="button"
+          class="btn btn-primary go"
+          aria-keyshortcuts="F2"
+          [disabled]="!store.canInvoice()"
+          (click)="openCheckout()"
+        >
+          <kbd aria-hidden="true">F2</kbd>
+          {{ tr('Facturar') }}
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<p class="notice" role="status">{{ notice() }}</p>
+<p class="visually-hidden" aria-live="polite">{{ announcement() }}</p>
+
+<app-client-picker #picker [current]="store.client()" (selected)="setClient($event)" />
+<app-checkout-dialog (finished)="onInvoiced($event)" (closed)="store.refreshLock()" />
+<app-close-caja-dialog #closeCaja (closed)="onCajaClosed($event)" />

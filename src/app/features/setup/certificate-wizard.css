@@ -1,0 +1,172 @@
+.step {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 44rem;
+}
+h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+h3:focus {
+  outline: none;
+}
+h3:focus-visible {
+  outline: 2px solid var(--trace);
+  outline-offset: 4px;
+}
+h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.step > p {
+  margin: 0;
+}
+
+/* Progress: numbered steps, the current one marked with aria-current="step". */
+.steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--graphite);
+  font-size: 0.875rem;
+}
+.steps .num {
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--sheet-raised);
+  font-weight: 650;
+}
+.steps li.done .num {
+  border-color: var(--trace-ink);
+  color: var(--trace-ink);
+}
+.steps li.current {
+  color: var(--ink);
+  font-weight: 650;
+}
+.steps li.current .num {
+  border-color: var(--trace-ink);
+  background: var(--trace-ink);
+  color: var(--on-trace);
+}
+
+.guide {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 1.5rem;
+}
+.guide li {
+  padding-inline-start: 4px;
+  line-height: 1.45;
+}
+.guide li::marker {
+  color: var(--trace-ink);
+  font-weight: 700;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.label-row label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.reveal {
+  min-block-size: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--sheet-raised);
+  color: var(--ink);
+  font: 600 0.8125rem var(--font-text);
+  cursor: pointer;
+}
+.reveal[aria-pressed='true'] {
+  border-color: var(--trace-ink);
+  background: var(--trace-wash);
+}
+@media (pointer: coarse) {
+  .reveal {
+    min-block-size: 44px;
+  }
+}
+
+.cert {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+.cert .wide {
+  grid-column: 1 / -1;
+}
+.cert dt {
+  color: var(--graphite);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.cert dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.report {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.report li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.report .mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--alert);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.report li.ok .mark {
+  background: var(--trace-ink);
+  color: var(--on-trace);
+}
+@media (prefers-color-scheme: dark) {
+  .report .mark {
+    color: #0f1724;
+  }
+}
+
+.blocked {
+  max-inline-size: 44rem;
+}
+
+#wizard-problem:focus {
+  outline: 2px solid var(--alert);
+  outline-offset: 2px;
+}

@@ -1,0 +1,305 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>{{ tr('Comprobantes') }}</h1>
+      <p class="lead">{{ tr('Facturas y notas de crédito emitidas, de la más nueva a la más vieja.') }}</p>
+    </div>
+  </header>
+
+  <form class="filters" [attr.aria-label]="tr('Filtros')" (submit)="$event.preventDefault()">
+    <div class="field">
+      <label for="h-status">{{ tr('Estado') }}</label>
+      <select id="h-status" [value]="status()" (change)="setFilter('status', $event)">
+        <option value="">{{ tr('Todos') }}</option>
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ tr(statusLabel[s]) }}</option>
+        }
+      </select>
+    </div>
+    @if (real()) {
+      <div class="field">
+        <label for="h-env">{{ tr('Entorno') }}</label>
+        <select id="h-env" [value]="environment()" (change)="setFilter('environment', $event)">
+          @for (e of environments; track e) {
+            <option [value]="e">{{ tr(environmentLabel[e]) }}</option>
+          }
+          <option value="">{{ tr('Todos') }}</option>
+        </select>
+      </div>
+    }
+    <div class="field">
+      <label for="h-from">{{ tr('Desde') }}</label>
+      <input id="h-from" type="date" [value]="from()" (change)="setFilter('from', $event)" />
+    </div>
+    <div class="field">
+      <label for="h-to">{{ tr('Hasta') }}</label>
+      <input id="h-to" type="date" [value]="to()" (change)="setFilter('to', $event)" />
+    </div>
+    @if (filtered) {
+      <button type="button" class="btn" (click)="clearFilters()">{{ tr('Quitar filtros') }}</button>
+    }
+  </form>
+  <p class="notice" role="status">{{ notice() }}</p>
+  @if (loadError()) {
+    <div class="alert" role="alert"><p>{{ loadError() }}</p></div>
+  }
+
+  @if (!loaded()) {
+    <p class="lead">{{ tr('Cargando comprobantes…') }}</p>
+  } @else if (invoices().length === 0) {
+    <div class="empty">
+      @if (filtered) {
+        <h2>{{ tr('Sin resultados') }}</h2>
+        <p class="lead">{{ tr('Ningún comprobante coincide con los filtros.') }}</p>
+        <button type="button" class="btn" (click)="clearFilters()">{{ tr('Quitar filtros') }}</button>
+      } @else {
+        <h2>{{ emptyTitle() }}</h2>
+        <p class="lead">{{ tr('Cuando factures una venta, aparece acá con su PDF.') }}</p>
+      }
+    </div>
+  } @else {
+    <div class="table-wrapper" role="region" aria-labelledby="h-caption" tabindex="0">
+      <table>
+        <caption id="h-caption" class="visually-hidden">
+          {{ tr('Comprobantes ({0})', invoices().length) }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ tr('Comprobante') }}</th>
+            @if (showRegister()) {
+              <th scope="col">{{ tr('Caja') }}</th>
+            }
+            <th scope="col">{{ tr('Fecha') }}</th>
+            <th scope="col">{{ tr('Cliente') }}</th>
+            <th scope="col" class="num">{{ tr('Total') }}</th>
+            <th scope="col">{{ tr('Estado') }}</th>
+            @if (!environment()) {
+              <th scope="col">{{ tr('Entorno') }}</th>
+            }
+            <th scope="col"><span class="visually-hidden">{{ tr('Acciones') }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (i of invoices(); track i.id) {
+            <tr>
+              <th scope="row">
+                {{ title(i) }}
+                <span class="mono">{{ formatNumber(i.ptoVta, i.nro) }}</span>
+              </th>
+              @if (showRegister()) {
+                <td [attr.data-label]="tr('Caja')">{{ register(i) }}</td>
+              }
+              <td [attr.data-label]="tr('Fecha')">{{ formatDate(i.cbteFch) }}</td>
+              <td [attr.data-label]="tr('Cliente')">{{ clientName(i.receiverName) }}</td>
+              <td [attr.data-label]="tr('Total')" class="num">{{ i.kind === 'nc' ? '-' : '' }}{{ formatArs(i.totals.total) }}</td>
+              <td [attr.data-label]="tr('Estado')">
+                <span class="badge" [class.ok]="statusTone[i.status] === 'ok'" [class.warn]="statusTone[i.status] === 'warn'" [class.bad]="statusTone[i.status] === 'bad'">{{ tr(statusLabel[i.status]) }}</span>
+                @if (hasNc(i)) {
+                  <span class="badge">{{ tr('Anulada') }}</span>
+                }
+              </td>
+              @if (!environment()) {
+                <td [attr.data-label]="tr('Entorno')">{{ tr(environmentLabel[i.environment]) }}</td>
+              }
+              <td class="row-actions">
+                @let a = actions(i);
+                @if (a.pdf) {
+                  <button type="button" class="btn btn-small" (click)="pdf(i, 'a4')">
+                    {{ tr('PDF A4') }}<span class="visually-hidden"> {{ tr('de {0} {1}', title(i), formatNumber(i.ptoVta, i.nro)) }}</span>
+                  </button>
+                  <button type="button" class="btn btn-small" (click)="pdf(i, 'ticket80')">
+                    {{ tr('Ticket') }}<span class="visually-hidden"> {{ tr('de {0} {1}', title(i), formatNumber(i.ptoVta, i.nro)) }}</span>
+                  </button>
+                }
+                @if (a.cancel) {
+                  <button type="button" class="btn btn-small btn-danger" (click)="startOp('nc', i)">
+                    {{ tr('Anular con nota de crédito') }}<span class="visually-hidden"> {{ formatNumber(i.ptoVta, i.nro) }}</span>
+                  </button>
+                }
+                @if (a.retry) {
+                  <button type="button" class="btn btn-small" (click)="startOp('retry', i)">
+                    {{ tr('Reintentar') }}<span class="visually-hidden"> {{ formatNumber(i.ptoVta, i.nro) }}</span>
+                  </button>
+                }
+                @if (a.reinvoice) {
+                  <a class="btn btn-small" routerLink="/venta" [queryParams]="{ sale: i.saleId }">
+                    {{ tr('Volver a facturar la venta') }}<span class="visually-hidden"> {{ tr('de {0} rechazada', title(i)) }}</span>
+                  </a>
+                }
+                @if (a.dismissReview) {
+                  <button type="button" class="btn btn-small" (click)="askDismissReview(i)">
+                    {{ tr('Revisado: no es esta venta') }}<span class="visually-hidden"> ({{ formatNumber(i.ptoVta, i.nro) }})</span>
+                  </button>
+                }
+                <button type="button" class="btn btn-small" (click)="openDetail(i)">
+                  {{ tr('Ver detalle') }}<span class="visually-hidden"> {{ tr('de {0} {1}', title(i), formatNumber(i.ptoVta, i.nro)) }}</span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<dialog #detailDialog class="modal" aria-labelledby="detail-title" closedby="closerequest">
+  @if (detail(); as d) {
+    <div class="head">
+      <h2 id="detail-title">{{ title(d) }} {{ formatNumber(d.ptoVta, d.nro) }}</h2>
+    </div>
+    <div class="body">
+      <dl class="facts">
+        <dt>{{ tr('Estado') }}</dt>
+        <dd>{{ tr(statusLabel[d.status]) }}</dd>
+        <dt>{{ tr('Fecha') }}</dt>
+        <dd>{{ formatDate(d.cbteFch) }}</dd>
+        <dt>{{ tr('Cliente') }}</dt>
+        <dd>{{ clientName(d.receiverName) }}@if (documentLabel(d); as doc) { · {{ doc }} }</dd>
+        <dt>{{ tr('Total') }}</dt>
+        <dd>{{ formatArs(d.totals.total) }}</dd>
+        @if (d.cae) {
+          <dt>CAE</dt>
+          <dd class="mono">{{ tr('{0} (vence {1})', d.cae, formatDate(d.caeVto)) }}</dd>
+        }
+      </dl>
+      @if (d.status === 'needs_review') {
+        <div class="alert">
+          <p><strong>{{ tr('Revisalo en AFIP.') }}</strong> {{ tr(reviewHelp) }}</p>
+          @if (d.reviewNote) {
+            <p>{{ d.reviewNote }}</p>
+          }
+        </div>
+      }
+      @if (d.errors.length) {
+        <section aria-labelledby="detail-errors">
+          <h3 id="detail-errors">{{ tr('Errores de AFIP') }}</h3>
+          <ul class="messages">
+            @for (m of d.errors; track $index) {
+              <li><code>{{ m.code }}</code> {{ m.msg }}</li>
+            }
+          </ul>
+        </section>
+      }
+      @if (d.observations.length) {
+        <section aria-labelledby="detail-obs">
+          <h3 id="detail-obs">{{ tr('Observaciones de AFIP') }}</h3>
+          <ul class="messages">
+            @for (m of d.observations; track $index) {
+              <li><code>{{ m.code }}</code> {{ m.msg }}</li>
+            }
+          </ul>
+        </section>
+      }
+      @if (!d.errors.length && !d.observations.length && d.status !== 'needs_review') {
+        <p class="lead">{{ tr('AFIP no devolvió observaciones ni errores.') }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="btn btn-primary" (click)="closeDetail()">{{ tr('Cerrar') }}</button>
+      </div>
+    </div>
+  }
+</dialog>
+
+<dialog
+  #opDialog
+  class="modal"
+  aria-labelledby="op-title"
+  [attr.closedby]="phase() === 'issuing' ? 'none' : 'closerequest'"
+  (cancel)="onCancel($event)"
+  (close)="onOpClosed()"
+>
+  @if (op(); as o) {
+    <div class="head">
+      <h2 id="op-title" tabindex="-1">{{ opTitle() }}</h2>
+    </div>
+    <div class="body">
+      @switch (phase()) {
+        @case ('confirm') {
+          <p>
+            {{ tr('Se emite una nota de crédito por el total de {0}', title(o.invoice)) }}
+            <strong class="mono">{{ formatNumber(o.invoice.ptoVta, o.invoice.nro) }}</strong>
+            {{ tr('({0}) y la factura queda anulada. No se puede deshacer.', formatArs(o.invoice.totals.total)) }}
+          </p>
+          <div class="actions">
+            <button type="button" class="btn" autofocus (click)="closeOp()">{{ tr('Cancelar') }}</button>
+            <button type="button" class="btn btn-danger" (click)="runOp()">{{ tr('Emitir nota de crédito') }}</button>
+          </div>
+        }
+        @case ('issuing') {
+          <app-issue-progress [step]="service.step()" />
+          <p class="hint">{{ tr('No cierres esta ventana mientras AFIP responde.') }}</p>
+        }
+        @case ('done') {
+          @if (result(); as r) {
+            <dl class="facts">
+              <dt>{{ tr('Comprobante') }}</dt>
+              <dd>{{ title(r) }} <span class="mono">{{ formatNumber(r.ptoVta, r.nro) }}</span></dd>
+              <dt>CAE</dt>
+              <dd class="mono">{{ tr('{0} (vence {1})', r.cae, formatDate(r.caeVto)) }}</dd>
+              <dt>{{ tr('Total') }}</dt>
+              <dd>{{ formatArs(r.totals.total) }}</dd>
+            </dl>
+            <div class="actions start">
+              <button type="button" class="btn" (click)="pdf(r, 'a4')">{{ tr('PDF A4') }}</button>
+              <button type="button" class="btn" (click)="pdf(r, 'ticket80')">{{ tr('Ticket') }}</button>
+            </div>
+            <p class="notice" role="status">{{ notice() }}</p>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" (click)="closeOp()">{{ tr('Listo') }}</button>
+            </div>
+          }
+        }
+        @case ('problem') {
+          @if (problem(); as p) {
+            <div class="alert" role="alert">
+              <p>{{ p.title }}</p>
+              @if (p.messages.length) {
+                <ul>
+                  @for (m of p.messages; track $index) {
+                    <li>
+                      @if (m.code !== null) {
+                        <code>{{ m.code }}</code>
+                      }
+                      {{ m.msg }}
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+            <div class="actions">
+              <button type="button" class="btn" (click)="closeOp()">{{ tr('Cerrar') }}</button>
+              @if (p.canRetry) {
+                <button type="button" class="btn btn-primary" (click)="runOp()">{{ tr('Reintentar') }}</button>
+              }
+            </div>
+          }
+        }
+      }
+    </div>
+  }
+</dialog>
+
+<dialog #reviewDialog class="modal" aria-labelledby="review-title" closedby="closerequest" (cancel)="onReviewCancel($event)">
+  @if (reviewTarget(); as r) {
+    <div class="head">
+      <h2 id="review-title">{{ tr('Revisado: no es esta venta') }}</h2>
+    </div>
+    <div class="body">
+      <p>
+        {{ tr('Confirmá que revisaste en AFIP el nº') }}
+        <strong class="mono">{{ formatNumber(r.ptoVta, r.nro) }}</strong>{{ tr(': es otro comprobante, con otros datos, y no es esta venta.') }}
+      </p>
+      <p>
+        {{ tr('El número queda anotado en el detalle de este comprobante y la venta se puede volver a facturar con un número nuevo. Si en AFIP ese comprobante sí es esta venta, no lo marques: cerrá esta ventana.') }}
+      </p>
+      @if (reviewError(); as message) {
+        <div class="alert" role="alert"><p>{{ message }}</p></div>
+      }
+      <div class="actions">
+        <button type="button" class="btn" autofocus (click)="closeReview()">{{ tr('Cancelar') }}</button>
+        <button type="button" class="btn btn-primary" [disabled]="reviewBusy()" (click)="dismissReview()">{{ tr('Marcar como revisado') }}</button>
+      </div>
+    </div>
+  }
+</dialog>

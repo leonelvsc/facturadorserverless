@@ -1,0 +1,82 @@
+<div class="page">
+  <header class="head">
+    <h1>{{ tr('Instalar Facturador') }}</h1>
+    <p class="lead">
+      {{ tr('Tus datos viven en este dispositivo. Instalar la app y hacer backups evita que el navegador los borre.') }}
+    </p>
+  </header>
+
+  @if (installed) {
+    <p class="notice ok" role="status">{{ tr('Ya estás usando la app instalada. Solo falta hacer backups seguido.') }}</p>
+  }
+
+  <section class="guide mine" aria-labelledby="mine-title">
+    <p class="tag">{{ tr('Tu navegador') }}</p>
+    <h2 id="mine-title">{{ tr(mine.title) }}</h2>
+    <p class="summary">{{ tr(mine.summary) }}</p>
+    <ol class="steps">
+      @for (step of mine.steps; track step) {
+        <li>{{ tr(step) }}</li>
+      }
+    </ol>
+
+    <div class="actions">
+      @switch (mine.id) {
+        @case ('android') {
+          @if (installAvailable()) {
+            <button type="button" class="btn btn-primary" (click)="install()">{{ tr('Instalar app') }}</button>
+          } @else {
+            <p class="hint">{{ tr('Si no ves el botón, abrí el menú de Chrome y elegí "Instalar app".') }}</p>
+          }
+        }
+        @case ('chromium') {
+          @if (installAvailable()) {
+            <button type="button" class="btn btn-primary" (click)="install()">{{ tr('Instalar') }}</button>
+          } @else {
+            <p class="hint">{{ tr('Si no ves el botón, usá el ícono de instalar en la barra de direcciones.') }}</p>
+          }
+          <button type="button" class="btn" (click)="chooseFolder()">{{ tr('Elegir carpeta de backups') }}</button>
+          @if (backup.folderName(); as name) {
+            <p class="hint">{{ tr('Carpeta actual:') }} <strong>{{ name }}</strong></p>
+          }
+        }
+        @case ('firefox') {
+          <button type="button" class="btn btn-primary" (click)="persist()">{{ tr('Activar almacenamiento seguro') }}</button>
+        }
+      }
+    </div>
+    <p class="status" role="status">{{ status() }}</p>
+    <p class="hint">{{ tr(mine.backups) }}</p>
+
+    @if (blocked) {
+      <p class="notice warn">
+        {{ tr('La configuración del certificado queda bloqueada hasta que abras la app instalada. La demo funciona igual, pero sus datos pueden borrarse.') }}
+      </p>
+    }
+  </section>
+
+  <section class="card" aria-labelledby="storage-title">
+    <h2 id="storage-title">{{ tr('Almacenamiento') }}</h2>
+    <app-storage-panel />
+  </section>
+
+  <section class="others" aria-labelledby="others-title">
+    <h2 id="others-title">{{ tr('Otros dispositivos') }}</h2>
+    @for (g of others; track g.id) {
+      <details name="guides">
+        <summary>{{ tr(g.title) }}</summary>
+        <div class="body">
+          <p class="summary">{{ tr(g.summary) }}</p>
+          <ol class="steps">
+            @for (step of g.steps; track step) {
+              <li>{{ tr(step) }}</li>
+            }
+          </ol>
+          <p class="hint">{{ tr(g.backups) }}</p>
+        </div>
+      </details>
+    }
+  </section>
+
+  <p class="hint"><a routerLink="/">{{ tr('Volver al inicio') }}</a></p>
+</div>

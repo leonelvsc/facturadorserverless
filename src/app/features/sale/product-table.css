@@ -1,0 +1,176 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  min-block-size: 0;
+  container: products / inline-size;
+}
+
+/* The search field (rendered in the top bar, styled here). */
+.search {
+  display: flex;
+  flex: 1 1 9rem;
+  min-inline-size: 0;
+}
+/* On a phone it shares its line with the client (at most 45%), and the caja buttons wrap below. */
+@media (width < 900px) {
+  .search {
+    flex-basis: 6.5rem;
+  }
+}
+.field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--sheet-raised);
+  cursor: text;
+}
+.field:focus-within {
+  border-color: var(--trace);
+  outline: 2px solid var(--trace);
+  outline-offset: 1px;
+}
+.field input {
+  flex: 1 1 0;
+  inline-size: 0;
+  min-inline-size: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 14px var(--font-text);
+}
+/* The field's outline above replaces the input's own ring. */
+.field input:focus-visible {
+  outline: none;
+}
+.field input::placeholder {
+  color: var(--graphite);
+  opacity: 1;
+}
+.qty-chip {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--trace-wash);
+  color: var(--trace-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.wrap {
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block-start: 36px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--sheet-raised);
+}
+/* Fixed columns, so they do not jump as the results change. */
+table {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+  font-stretch: 88%;
+}
+th.code {
+  inline-size: 6.5rem;
+}
+th.iva {
+  inline-size: 5.5rem;
+}
+th.price {
+  inline-size: 8rem;
+}
+th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding: 8px 10px;
+  border-block-end: 1px solid var(--rule);
+  background: var(--sheet);
+  color: var(--graphite);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: start;
+}
+td {
+  padding: 8px 10px;
+  border-block-end: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+}
+tbody tr {
+  cursor: pointer;
+}
+tbody tr:hover td {
+  background: color-mix(in srgb, var(--trace-wash) 55%, transparent);
+}
+tbody tr.sel td {
+  background: var(--trace-wash);
+}
+tbody tr.sel td:first-child {
+  box-shadow: inset 3px 0 0 var(--trace);
+}
+.code {
+  color: var(--graphite);
+  white-space: nowrap;
+}
+.iva,
+.price {
+  white-space: nowrap;
+}
+.price {
+  text-align: end;
+}
+td.empty {
+  padding: 28px 12px;
+  color: var(--graphite);
+  text-align: center;
+  cursor: default;
+}
+@container products (inline-size < 30rem) {
+  .iva {
+    display: none;
+  }
+  th.code {
+    inline-size: 4.75rem;
+  }
+  th.price {
+    inline-size: 6.25rem;
+  }
+  th,
+  td {
+    padding-inline: 7px;
+  }
+}
+
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--graphite);
+  font-size: 12px;
+}
+.hint kbd {
+  box-sizing: border-box;
+  min-inline-size: 20px;
+  block-size: 19px;
+  margin-inline-end: 2px;
+  border-block-end-width: 2px;
+  font-size: 10.5px;
+}
+@media (hover: none) and (pointer: coarse) {
+  .hint,
+  .field kbd {
+    display: none;
+  }
+}

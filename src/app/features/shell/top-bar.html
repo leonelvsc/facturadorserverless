@@ -1,0 +1,42 @@
+<header class="top">
+  <a class="logo" routerLink="/">Facturador</a>
+  @if (mode(); as m) {
+    <span class="badge" [class.demo]="m.kind === 'demo'" [class.homo]="m.kind === 'homo'" [class.prod]="m.kind === 'prod'">
+      {{ m.label }}
+    </span>
+  }
+
+  <div class="actions">
+    @if (actions(); as tpl) {
+      <ng-container [ngTemplateOutlet]="tpl" />
+    }
+  </div>
+
+  <div class="tools">
+    <label class="switch">
+      <input
+        #sw
+        type="checkbox"
+        role="switch"
+        switch
+        [checked]="debug.open()"
+        (change)="setDebug(sw.checked)"
+      />
+      <span>Debug</span>
+    </label>
+    <app-lang-toggle class="lang" />
+  </div>
+
+  <nav class="site-nav" [attr.aria-label]="tr('Principal')">
+    <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">{{ tr('Menú') }}</button>
+    <ul id="site-menu" class="site-menu" popover="auto" #menu>
+      @for (item of nav; track item.path) {
+        <li>
+          <a [routerLink]="item.path" routerLinkActive="current" ariaCurrentWhenActive="page" (click)="menu.hidePopover()">
+            {{ tr(item.label) }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+</header>

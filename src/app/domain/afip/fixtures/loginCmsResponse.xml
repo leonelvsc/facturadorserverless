@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?><soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><ns1:loginCmsResponse xmlns:ns1="http://wsaa.view.sua.dvadac.desein.afip.gov"><ns1:loginCmsReturn>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;
+&lt;loginTicketResponse version="1.0"&gt;
+    &lt;header&gt;
+        &lt;source&gt;CN=wsaahomo, O=AFIP, C=AR, SERIALNUMBER=CUIT 33693450239&lt;/source&gt;
+        &lt;destination&gt;SERIALNUMBER=CUIT 30712345671, CN=facturador-demo&lt;/destination&gt;
+        &lt;uniqueId&gt;1796482800&lt;/uniqueId&gt;
+        &lt;generationTime&gt;2026-12-05T11:50:00.000-03:00&lt;/generationTime&gt;
+        &lt;expirationTime&gt;2026-12-05T23:50:00.000-03:00&lt;/expirationTime&gt;
+    &lt;/header&gt;
+    &lt;credentials&gt;
+        &lt;token&gt;PD94bWwgdmVyc2lvbj0iMS4wIj8+TOKEN&lt;/token&gt;
+        &lt;sign&gt;SIGNabc123+/=&lt;/sign&gt;
+    &lt;/credentials&gt;
+&lt;/loginTicketResponse&gt;
+</ns1:loginCmsReturn></ns1:loginCmsResponse></soapenv:Body></soapenv:Envelope>

@@ -1,0 +1,79 @@
+<!-- Rendered by the page in the top bar; its bindings stay on this component. -->
+<ng-template #searchField>
+  <search class="search">
+    <label class="field" for="search">
+      <kbd aria-hidden="true">F9</kbd>
+      <span class="visually-hidden">{{ tr('Buscar producto') }}</span>
+      <input
+        #searchInput
+        id="search"
+        type="search"
+        role="combobox"
+        aria-haspopup="grid"
+        aria-expanded="true"
+        aria-autocomplete="list"
+        aria-controls="product-grid"
+        aria-describedby="search-help"
+        aria-keyshortcuts="F9"
+        [attr.aria-activedescendant]="activeId()"
+        [placeholder]="tr('Buscar por código o descripción')"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        [value]="query()"
+        (input)="onInput(searchInput.value)"
+        (keydown)="onKeydown($event)"
+      />
+      @if (prefixQty(); as q) {
+        <span class="qty-chip" aria-hidden="true">× {{ q }}</span>
+      }
+    </label>
+  </search>
+</ng-template>
+
+<div class="wrap" tabindex="0" role="region" aria-labelledby="products-caption">
+  <table id="product-grid" role="grid" aria-labelledby="products-caption">
+    <caption id="products-caption" class="visually-hidden">{{ tr('Productos') }}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="code">{{ tr('Código') }}</th>
+        <th scope="col">{{ tr('Descripción') }}</th>
+        <th scope="col" class="iva">{{ tr('IVA') }}</th>
+        <th scope="col" class="price">{{ tr('Precio') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of rows(); track r.id; let i = $index) {
+        <tr [id]="r.id" [class.sel]="i === active()" [attr.aria-selected]="i === active()" (click)="addRow(r.product)">
+          <td class="code">{{ r.product.code }}</td>
+          <td class="desc">{{ r.product.description }}</td>
+          <td class="iva">{{ r.iva }}</td>
+          <td class="price">{{ r.price }}</td>
+        </tr>
+      } @empty {
+        @if (loaded()) {
+          <tr>
+            <td colspan="4" class="empty">
+              @if (searched()) {
+                {{ tr('No hay productos que coincidan con “{0}”.', searched()) }}
+              } @else {
+                {{ tr('Todavía no hay productos. Cargalos en Productos.') }}
+              }
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+<p id="search-help" class="visually-hidden">
+  {{ tr('Flechas arriba y abajo para elegir un producto y Enter para agregarlo. Para indicar la cantidad, escribila con un asterisco antes del código, por ejemplo 3*7790001.') }}
+</p>
+<p class="hint" aria-hidden="true">
+  <span><kbd>↑</kbd><kbd>↓</kbd> {{ tr('elegir') }}</span>
+  <span><kbd>Enter</kbd> {{ tr('agregar') }}</span>
+  <span><kbd>3</kbd><kbd>*</kbd> {{ tr('antes del código: cantidad') }}</span>
+  <span><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>6</kbd> {{ tr('teclas rápidas') }}</span>
+</p>
+<p class="visually-hidden" role="status">{{ status() }}</p>

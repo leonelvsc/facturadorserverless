@@ -1,0 +1,93 @@
+@import './styles/tokens.css';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/martian-mono/index.css';
+
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  background: var(--paper);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--trace);
+  outline-offset: 2px;
+}
+
+/* Keycap pill for shortcut hints, e.g. <kbd>F2</kbd> */
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 26px;
+  block-size: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--sheet-raised);
+  border: 1px solid var(--rule);
+  border-block-end-width: 3px;
+  color: var(--ink);
+  font: 600 11px/1 var(--font-text);
+  font-stretch: 85%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hidden visually, still read by assistive technology (focusable content shows itself on focus). */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Buttons shared by the feature screens. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--sheet-raised);
+  color: var(--ink);
+  font: 600 13px/1.2 var(--font-text);
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--graphite);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--trace);
+  border-color: var(--trace-ink);
+  color: var(--on-trace);
+  font-size: 14px;
+}
+.btn-primary:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.btn-primary kbd {
+  background: transparent;
+  border-color: color-mix(in srgb, currentColor 60%, transparent);
+  color: inherit;
+}
+@media (pointer: coarse) {
+  .btn {
+    min-block-size: 44px;
+  }
+}

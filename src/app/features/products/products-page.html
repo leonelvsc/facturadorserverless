@@ -1,0 +1,214 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>{{ tr('Productos') }}</h1>
+      <p class="lead">{{ tr('El catálogo que ves al vender. Los precios incluyen IVA.') }}</p>
+    </div>
+    <div class="actions">
+      <label class="btn" for="csv-file">{{ tr('Importar CSV') }}</label>
+      <input
+        #file
+        id="csv-file"
+        class="visually-hidden"
+        type="file"
+        accept=".csv,.txt,text/csv,text/plain"
+        aria-describedby="csv-hint"
+        (change)="onFile($event)"
+      />
+      <button type="button" class="btn btn-primary" (click)="openEdit(null)">{{ tr('Nuevo producto') }}</button>
+    </div>
+  </header>
+  <p id="csv-hint" class="hint">
+    {{ tr('El CSV lleva la primera fila') }} <code>codigo,descripcion,precio,iva</code>{{ tr(', con coma o punto y coma. IVA: 21, 10,5, 27, 5, 2,5, 0, exento o no_gravado.') }}
+  </p>
+
+  <div class="toolbar">
+    <div class="field grow">
+      <label for="p-search">{{ tr('Buscar producto') }}</label>
+      <input
+        id="p-search"
+        type="search"
+        autocomplete="off"
+        [placeholder]="tr('Código, código de barras o descripción')"
+        [value]="query()"
+        (input)="onSearch($event)"
+      />
+    </div>
+  </div>
+  <p class="notice" role="status">{{ notice() }}</p>
+
+  @if (!loaded()) {
+    <p class="lead">{{ tr('Cargando productos…') }}</p>
+  } @else if (products().length === 0) {
+    <div class="empty">
+      <h2>{{ tr('Todavía no hay productos') }}</h2>
+      <p class="lead">{{ tr('Creá el primero o importá una lista desde un CSV.') }}</p>
+      <button type="button" class="btn btn-primary" (click)="openEdit(null)">{{ tr('Nuevo producto') }}</button>
+    </div>
+  } @else if (visible().length === 0) {
+    <div class="empty">
+      <h2>{{ tr('Sin resultados') }}</h2>
+      <p class="lead">{{ tr('Ningún producto coincide con “{0}”.', query()) }}</p>
+    </div>
+  } @else {
+    <div class="table-wrapper" role="region" aria-labelledby="p-caption" tabindex="0">
+      <table>
+        <caption id="p-caption" class="visually-hidden">
+          {{ tr('Productos activos ({0})', visible().length) }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ tr('Descripción') }}</th>
+            <th scope="col">{{ tr('Código') }}</th>
+            <th scope="col" class="num">{{ tr('Precio') }}</th>
+            <th scope="col">{{ tr('IVA') }}</th>
+            <th scope="col">{{ tr('Categoría') }}</th>
+            <th scope="col">{{ tr('Tecla') }}</th>
+            <th scope="col"><span class="visually-hidden">{{ tr('Acciones') }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of visible(); track p.id) {
+            <tr>
+              <th scope="row">{{ p.description }}</th>
+              <td [attr.data-label]="tr('Código')" class="mono">{{ p.code }}</td>
+              <td [attr.data-label]="tr('Precio')" class="num">{{ formatArs(p.price) }}</td>
+              <td [attr.data-label]="tr('IVA')">{{ ivaLabel(p.iva) }}</td>
+              <td [attr.data-label]="tr('Categoría')">{{ p.category }}</td>
+              <td [attr.data-label]="tr('Tecla')">{{ p.tileSlot ?? '' }}</td>
+              <td class="row-actions">
+                <button type="button" class="btn btn-small" (click)="openEdit(p)">
+                  {{ tr('Editar') }}<span class="visually-hidden"> {{ p.description }}</span>
+                </button>
+                <button type="button" class="btn btn-small btn-danger" (click)="deactivate(p)">
+                  {{ tr('Desactivar') }}<span class="visually-hidden"> {{ p.description }}</span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<dialog #editDialog class="modal" aria-labelledby="edit-title" closedby="closerequest">
+  <div class="head">
+    <h2 id="edit-title">{{ editing() ? tr('Editar producto') : tr('Nuevo producto') }}</h2>
+  </div>
+  <form class="body" novalidate (submit)="onSubmit($event)">
+    <div class="grid-2">
+      <div class="field">
+        <label for="pe-code">{{ tr('Código') }}</label>
+        <input
+          id="pe-code"
+          type="text"
+          autocomplete="off"
+          autofocus
+          [attr.aria-invalid]="errorOf(form.code) ? 'true' : null"
+          aria-describedby="pe-code-error"
+          [formField]="form.code"
+        />
+        <p id="pe-code-error" class="error">{{ errorOf(form.code) }}</p>
+      </div>
+      <div class="field">
+        <label for="pe-barcode">{{ tr('Código de barras') }} <span class="optional">{{ tr('(opcional)') }}</span></label>
+        <input id="pe-barcode" type="text" inputmode="numeric" autocomplete="off" [formField]="form.barcode" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="pe-desc">{{ tr('Descripción') }}</label>
+      <input
+        id="pe-desc"
+        type="text"
+        autocomplete="off"
+        [attr.aria-invalid]="errorOf(form.description) ? 'true' : null"
+        aria-describedby="pe-desc-error"
+        [formField]="form.description"
+      />
+      <p id="pe-desc-error" class="error">{{ errorOf(form.description) }}</p>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="pe-price">{{ tr('Precio final (con IVA)') }}</label>
+        <input
+          id="pe-price"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          [attr.aria-invalid]="errorOf(form.price) ? 'true' : null"
+          aria-describedby="pe-price-error"
+          [formField]="form.price"
+        />
+        <p id="pe-price-error" class="error">{{ errorOf(form.price) }}</p>
+      </div>
+      <div class="field">
+        <label for="pe-iva">{{ tr('IVA') }}</label>
+        <select id="pe-iva" [formField]="form.iva">
+          @for (o of ivaOptions; track o) {
+            <option [value]="o">{{ ivaOptionLabel(o) }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="pe-cat">{{ tr('Categoría') }} <span class="optional">{{ tr('(opcional)') }}</span></label>
+        <input id="pe-cat" type="text" autocomplete="off" [formField]="form.category" />
+      </div>
+      <div class="field">
+        <label for="pe-tile">{{ tr('Tecla rápida') }}</label>
+        <select id="pe-tile" [formField]="form.tileSlot">
+          <option value="">{{ tr('Ninguna') }}</option>
+          @for (t of tiles; track t) {
+            <option [value]="t">{{ tr('Tecla {0}', t) }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    @if (saveError()) {
+      <div class="alert" role="alert"><p>{{ saveError() }}</p></div>
+    }
+    <div class="actions">
+      <button type="button" class="btn" (click)="closeEdit()">{{ tr('Cancelar') }}</button>
+      <button type="submit" class="btn btn-primary">{{ tr('Guardar') }}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog #importDialog class="modal" aria-labelledby="import-title" closedby="closerequest">
+  <div class="head">
+    <h2 id="import-title">{{ tr('Importar productos') }}</h2>
+  </div>
+  @if (imported(); as data) {
+    <div class="body">
+      <p class="lead">{{ data.fileName }}</p>
+      <p role="status">
+        {{ data.rows.length === 1 ? tr('1 producto listo para importar,') : tr('{0} productos listos para importar,', data.rows.length) }}
+        {{ data.errors.length === 1 ? tr('1 error.') : tr('{0} errores.', data.errors.length) }}
+      </p>
+      @if (data.errors.length) {
+        <div class="alert">
+          <p>{{ tr('Estas filas no se importan. Corregí el archivo y volvé a elegirlo si las necesitás.') }}</p>
+          <ul class="error-list">
+            @for (er of data.errors; track $index) {
+              <li>{{ tr('Línea {0}: {1}', er.line, er.message) }}</li>
+            }
+          </ul>
+        </div>
+      }
+      <p class="hint">{{ tr('Los productos con un código que ya existe se actualizan.') }}</p>
+      <div class="actions">
+        <button type="button" class="btn" (click)="closeImport()">{{ tr('Cancelar') }}</button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="data.rows.length === 0 || importing()"
+          (click)="confirmImport()"
+        >
+          {{ importing() ? tr('Importando…') : tr('Importar {0}', data.rows.length) }}
+        </button>
+      </div>
+    </div>
+  }
+</dialog>

@@ -1,0 +1,9 @@
+.error-list {
+  max-block-size: 14rem;
+  overflow-y: auto;
+}
+/* The file input is chosen through its label button: keep the keyboard route visible. */
+.actions:has(#csv-file:focus-visible) label[for='csv-file'] {
+  outline: 2px solid var(--trace);
+  outline-offset: 2px;
+}

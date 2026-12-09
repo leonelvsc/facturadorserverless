@@ -1,0 +1,126 @@
+<dialog
+  #dialog
+  id="client-picker"
+  class="picker"
+  aria-labelledby="client-picker-title"
+  [attr.closedby]="creating() ? 'closerequest' : 'any'"
+  (close)="onClose()"
+>
+  <header class="head">
+    <h1 id="client-picker-title">{{ creating() ? tr('Nuevo cliente') : tr('Elegir cliente') }}</h1>
+    <form method="dialog">
+      <button type="submit" class="close" [attr.aria-label]="tr('Cerrar')">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </form>
+  </header>
+
+  @if (!creating()) {
+    <search class="find">
+      <label for="client-search">{{ tr('Buscar por nombre, CUIT o DNI') }}</label>
+      <input
+        #clientSearch
+        id="client-search"
+        type="search"
+        autofocus
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        aria-controls="client-results"
+        [value]="query()"
+        (input)="onSearch(clientSearch.value)"
+        (keydown)="onSearchKeydown($event)"
+      />
+    </search>
+
+    <ul id="client-results" class="results" role="list" [attr.aria-label]="tr('Clientes')" (keydown)="onListKeydown($event)">
+      @for (r of rows(); track r.client.id) {
+        <li>
+          <button
+            type="button"
+            class="client"
+            [attr.aria-current]="r.client.id === current()?.id ? 'true' : null"
+            (click)="choose(r.client)"
+          >
+            <span class="name">{{ clientName(r.client.razonSocial) }}</span>
+            <span class="meta">
+              @if (r.doc) {
+                {{ r.doc }} ·
+              }
+              {{ r.condition }}
+            </span>
+            @if (r.client.id === current()?.id) {
+              <span class="tag">{{ tr('Actual') }}</span>
+            }
+          </button>
+        </li>
+      } @empty {
+        <li class="none">{{ tr('No hay clientes que coincidan con “{0}”.', query()) }}</li>
+      }
+    </ul>
+
+    <footer class="foot">
+      <p class="tip">{{ tr('Enter elige el primero de la lista.') }}</p>
+      <button type="button" class="btn" (click)="startCreate()">{{ tr('Nuevo cliente') }}</button>
+    </footer>
+  } @else {
+    <form class="new" novalidate aria-labelledby="client-picker-title" (submit)="save($event)">
+      <div class="row">
+        <div class="field doc-tipo">
+          <label for="nc-tipo">{{ tr('Documento') }}</label>
+          <select #tipo id="nc-tipo" [formField]="form.docTipo" (change)="onDocTipoChange(tipo.value)">
+            <option [value]="cuit">CUIT</option>
+            <option [value]="dni">DNI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="nc-nro">{{ tr('Número') }}</label>
+          <input
+            id="nc-nro"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="nc-nro-error"
+            [attr.aria-invalid]="errorOf(form.docNro) ? 'true' : null"
+            [formField]="form.docNro"
+          />
+          <p id="nc-nro-error" class="error" aria-live="polite">{{ errorOf(form.docNro) }}</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="nc-nombre">{{ tr('Nombre o razón social') }}</label>
+        <input
+          id="nc-nombre"
+          type="text"
+          autocomplete="off"
+          aria-describedby="nc-nombre-error"
+          [attr.aria-invalid]="errorOf(form.razonSocial) ? 'true' : null"
+          [formField]="form.razonSocial"
+        />
+        <p id="nc-nombre-error" class="error" aria-live="polite">{{ errorOf(form.razonSocial) }}</p>
+      </div>
+
+      <div class="field">
+        <label for="nc-condicion">{{ tr('Condición frente al IVA') }}</label>
+        <select id="nc-condicion" [formField]="form.condicion">
+          @for (c of conditions; track c.id) {
+            <option [value]="'' + c.id">{{ tr(c.label) }}</option>
+          }
+        </select>
+      </div>
+
+      @if (saveError(); as message) {
+        <p class="save-error" role="alert">{{ message }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="btn" (click)="cancelCreate()">{{ tr('Volver a la lista') }}</button>
+        <button type="submit" class="btn btn-primary">{{ tr('Guardar y elegir') }}</button>
+      </div>
+    </form>
+  }
+</dialog>

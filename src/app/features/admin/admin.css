@@ -1,0 +1,363 @@
+/* Shared by the management screens: products, clients, history, open sales, daily close. */
+:host {
+  display: block;
+}
+.page {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 72rem;
+  margin: 0 auto;
+  padding-block-end: 32px;
+}
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 750;
+  font-stretch: 110%;
+}
+h2 {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  font-stretch: 105%;
+}
+.lead,
+.hint {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 0.875rem;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+.toolbar .grow {
+  flex: 1 1 14rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.btn-danger {
+  border-color: var(--alert);
+  color: var(--alert);
+}
+.btn-small {
+  min-block-size: 36px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+/* Fields */
+.field {
+  display: grid;
+  gap: 4px;
+}
+.field > label,
+legend {
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.optional {
+  color: var(--graphite);
+  font-weight: 400;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 14px;
+}
+fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+input:where([type='text'], [type='search'], [type='date'], [type='email'], :not([type])),
+select,
+textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--graphite);
+  border-radius: 8px;
+  background: var(--sheet-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+input[aria-invalid='true'] {
+  border-color: var(--alert);
+  border-width: 2px;
+}
+input[type='file'] {
+  max-inline-size: 100%;
+  font: inherit;
+  font-size: 0.9375rem;
+}
+input[type='file']::file-selector-button {
+  min-block-size: 40px;
+  margin-inline-end: 10px;
+  padding: 8px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--sheet-raised);
+  color: var(--ink);
+  font: 600 13px/1.2 var(--font-text);
+  cursor: pointer;
+}
+.error {
+  margin: 0;
+  color: var(--alert);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.error:empty {
+  display: none;
+}
+.alert {
+  padding: 10px 12px;
+  border: 1px solid var(--alert);
+  border-inline-start-width: 4px;
+  border-radius: 8px;
+}
+.alert p {
+  margin: 0;
+}
+.alert ul {
+  margin: 6px 0 0;
+  padding-inline-start: 18px;
+}
+.notice {
+  margin: 0;
+  min-block-size: 1.3em;
+  color: var(--graphite);
+  font-size: 0.875rem;
+}
+
+/* Table: sticky header on wide containers, one card per row on narrow ones. */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(40rem, 75vh);
+  container-type: inline-size;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--sheet);
+}
+table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+caption {
+  padding: 10px 12px;
+  text-align: start;
+  font-weight: 650;
+}
+thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+th,
+td {
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--rule);
+  text-align: start;
+  vertical-align: middle;
+}
+thead th {
+  background: var(--paper);
+  color: var(--graphite);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+tbody th {
+  font-weight: 600;
+}
+td.num,
+th.num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+td.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+tr:last-child > * {
+  border-block-end: 0;
+}
+@container (width < 44rem) {
+  table,
+  thead,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+  thead {
+    display: none;
+  }
+  tbody tr {
+    margin: 10px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--sheet-raised);
+  }
+  tbody th {
+    background: var(--paper);
+    border-start-start-radius: 10px;
+    border-start-end-radius: 10px;
+  }
+  td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: end;
+  }
+  td[data-label]::before {
+    content: attr(data-label);
+    color: var(--graphite);
+    font-weight: 600;
+    text-align: start;
+  }
+  td.row-actions {
+    justify-content: flex-end;
+  }
+  td.row-actions::before {
+    content: none;
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.badge.ok {
+  border-color: var(--trace);
+  background: var(--trace-wash);
+  color: var(--trace-ink);
+}
+.badge.warn {
+  border-color: var(--signal-edge);
+  background: var(--signal-wash);
+  color: var(--signal-ink);
+}
+.badge.bad {
+  border-color: var(--alert);
+  color: var(--alert);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  border: 1px dashed var(--rule);
+  border-radius: 12px;
+  text-align: center;
+}
+.empty p {
+  margin: 0;
+}
+
+/* Dialogs */
+dialog.modal {
+  box-sizing: border-box;
+  inline-size: min(36rem, calc(100vw - 2rem));
+  max-block-size: min(46rem, calc(100dvh - 2rem));
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.28);
+}
+dialog.modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog.modal:modal {
+  overscroll-behavior: contain;
+}
+dialog.modal::backdrop {
+  overscroll-behavior: contain;
+  background: rgb(10 18 30 / 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.modal[open] {
+    transition:
+      opacity 160ms ease-out,
+      translate 160ms ease-out;
+  }
+  @starting-style {
+    dialog.modal[open] {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+}
+dialog.modal .head {
+  padding: 16px 18px 4px;
+}
+dialog.modal .head h2:focus {
+  outline: none;
+}
+dialog.modal .body {
+  display: grid;
+  gap: 14px;
+  padding: 8px 18px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+dl.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+dl.facts dt {
+  color: var(--graphite);
+  font-weight: 600;
+}
+dl.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--paper);
+  font: 600 12px var(--font-mono);
+}
+.actions.start {
+  justify-content: flex-start;
+}
+td .badge + .badge {
+  margin-inline-start: 6px;
+}

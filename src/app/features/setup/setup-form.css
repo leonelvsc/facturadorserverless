@@ -1,0 +1,196 @@
+/* Shared by the setup sections (company, environment, certificate, point of sale, demo). */
+:host {
+  display: block;
+}
+
+form {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 40rem;
+}
+
+fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  margin-block-end: 8px;
+  padding: 0;
+  font-weight: 650;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+.field > label,
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.optional {
+  color: var(--graphite);
+  font-weight: 400;
+}
+.hint {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 0.8125rem;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 16px;
+}
+
+input:where([type='text'], [type='password'], [type='date'], :not([type])),
+select {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--graphite);
+  border-radius: 8px;
+  background: var(--sheet-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+input[readonly] {
+  border-style: dashed;
+  background: var(--paper);
+  color: var(--graphite);
+}
+input[aria-invalid='true'] {
+  border-color: var(--alert);
+  border-width: 2px;
+}
+input[type='file'] {
+  max-inline-size: 100%;
+  font: inherit;
+  font-size: 0.9375rem;
+}
+input[type='file']::file-selector-button {
+  min-block-size: 40px;
+  margin-inline-end: 10px;
+  padding: 8px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--sheet-raised);
+  color: var(--ink);
+  font: 600 13px/1.2 var(--font-text);
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  color: var(--alert);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.error:empty {
+  display: none;
+}
+
+/* Native radios, branded with accent-color and laid out as tappable tiles. */
+.choices {
+  display: grid;
+  gap: 8px;
+  accent-color: var(--trace);
+}
+.choices.inline {
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+}
+.choice {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-block-size: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--sheet-raised);
+}
+.choice:has(:checked) {
+  border-color: var(--trace);
+  background: var(--trace-wash);
+  box-shadow: inset 0 0 0 1px var(--trace);
+}
+.choice input {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 2px 0 0;
+}
+.choice label {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* The whole tile selects the option. */
+.choice label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.choice .detail {
+  color: var(--graphite);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.status {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 0.875rem;
+}
+.status:empty {
+  display: none;
+}
+
+/* Notes: a warning (signal), a problem (alert) or a plain info box. */
+.note,
+.problem {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-inline-start-width: 4px;
+  border-radius: 8px;
+  background: var(--sheet-raised);
+}
+.note.warning {
+  border-color: var(--signal-edge);
+  border-inline-start-color: var(--signal);
+  background: var(--signal-wash);
+}
+.problem {
+  border-color: var(--alert);
+}
+.note p,
+.problem p {
+  margin: 0;
+}
+.note p + p,
+.problem p + p {
+  margin-block-start: 6px;
+}
+.note-title {
+  font-weight: 650;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}

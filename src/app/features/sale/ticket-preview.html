@@ -1,0 +1,121 @@
+<article class="paper" tabindex="-1" aria-labelledby="ticket-title">
+  <h2 id="ticket-title" class="visually-hidden">{{ tr('Vista previa del comprobante') }}</h2>
+  @if (demo()) {
+    <p class="watermark" aria-hidden="true"><span>{{ tr('DEMO – SIN VALIDEZ FISCAL') }}</span></p>
+  }
+
+  <header class="fhead">
+    <div class="emi">
+      @if (company(); as c) {
+        <strong>{{ c.razonSocial }}</strong>
+        <span>{{ c.domicilio }}</span>
+        <span>{{ emitterCondition() }}</span>
+        <span>CUIT {{ emitterCuit() }}</span>
+      } @else {
+        <strong>{{ tr('Tu empresa') }}</strong>
+        <span>{{ tr('Completá sus datos en Configuración.') }}</span>
+      }
+    </div>
+    <div class="letter">
+      <strong #letterMark>{{ letter() }}</strong>
+      <small>{{ tr('Cód. {0}', code()) }}</small>
+    </div>
+    <div class="cmp">
+      <strong>{{ tr('Factura') }}</strong>
+      <span class="pv">
+        @if (puntoVentaPending()) {
+          P.V. <span aria-hidden="true">—</span><span class="visually-hidden">{{ tr('sin punto de venta') }}</span> {{ tr('nº a asignar') }}
+        } @else {
+          {{ tr('P.V. {0} nº a asignar', pointOfSale()) }}
+        }
+      </span>
+      <span>{{ today }}</span>
+    </div>
+  </header>
+
+  <div class="client">
+    <p>{{ tr('Cliente:') }} <strong>{{ clientName(client()?.razonSocial) }}</strong></p>
+    <p>
+      @if (receiverDocument(); as doc) {
+        {{ doc }} ·
+      }
+      {{ tr('Condición IVA: {0}', receiverCondition()) }}
+    </p>
+  </div>
+
+  <div class="lines">
+    @if (rows().length) {
+      <table>
+        <caption class="visually-hidden">{{ tr('Ítems de la venta') }}</caption>
+        <thead class="visually-hidden">
+          <tr>
+            <th scope="col">{{ tr('Cantidad') }}</th>
+            <th scope="col">{{ tr('Descripción') }}</th>
+            <th scope="col">{{ tr('Importe') }}</th>
+            <th scope="col">{{ tr('Quitar') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.key; let i = $index) {
+            <tr>
+              <td class="q">
+                <input
+                  #qtyInput
+                  class="qty"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  spellcheck="false"
+                  [value]="r.qty"
+                  [attr.aria-label]="tr('Cantidad de {0}', r.line.description)"
+                  (change)="commitQty(i, qtyInput)"
+                  (keydown)="onQtyKeydown($event, i, qtyInput)"
+                />
+              </td>
+              <td class="d">
+                {{ r.line.description }}
+                @if (r.unit) {
+                  <small>{{ r.unit }}</small>
+                }
+              </td>
+              <td class="a">{{ r.amount }}</td>
+              <td class="x">
+                <button type="button" class="remove" [attr.aria-label]="'Quitar ' + r.line.description" (click)="remove(i)">
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                    <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="empty">{{ tr('Agregá productos con la búsqueda') }} <kbd>F9</kbd> {{ tr('o con las teclas rápidas.') }}</p>
+    }
+  </div>
+
+  <footer class="foot">
+    @if (letter() === 'A') {
+      <dl class="breakdown">
+        @for (b of breakdown(); track b.label) {
+          <div>
+            <dt>{{ b.label }}</dt>
+            <dd>{{ formatArs(b.amount) }}</dd>
+          </div>
+        }
+      </dl>
+    }
+    <div class="total">
+      <span>{{ tr('Total') }}</span>
+      <strong>{{ formatArs(totals().total) }}</strong>
+    </div>
+    @if (letter() === 'B') {
+      <p class="ivac">{{ tr('IVA contenido (Ley 27.743): {0}', formatArs(totals().iva)) }}</p>
+    }
+    <div class="cae">
+      <div class="qr" aria-hidden="true">{{ tr('QR') }}</div>
+      <p>{{ tr('CAE: se asigna al facturar') }}</p>
+    </div>
+  </footer>
+</article>

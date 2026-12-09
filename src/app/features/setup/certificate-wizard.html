@@ -1,0 +1,524 @@
+@if (blocked()) {
+  <div class="note warning blocked">
+    <ng-content select="[blockedReason]">
+      <p>{{ tr('La configuración del certificado no está disponible en este navegador.') }}</p>
+    </ng-content>
+  </div>
+} @else if (!hasCompany()) {
+  <p class="hint">
+    {{ tr('Guardá primero los datos de la empresa: el certificado lleva el CUIT y la razón social.') }}
+  </p>
+} @else {
+  @if (stepNumber() > 0) {
+    <nav class="steps" [attr.aria-label]="tr('Pasos del certificado')">
+      <ol>
+        @for (label of stepLabels; track $index) {
+          <li
+            [class.done]="$index + 1 < stepNumber()"
+            [class.current]="$index + 1 === stepNumber()"
+            [attr.aria-current]="$index + 1 === stepNumber() ? 'step' : null"
+          >
+            <span class="num" aria-hidden="true">{{ $index + 1 }}</span>
+            <span>{{ tr(label) }}</span>
+            @if ($index + 1 < stepNumber()) {
+              <span class="visually-hidden">{{ tr('(completado)') }}</span>
+            }
+          </li>
+        }
+      </ol>
+    </nav>
+  }
+
+  @switch (step()) {
+    @case ('loading') {
+      <p class="status" role="status">{{ tr('Leyendo el certificado guardado…') }}</p>
+    }
+
+    @case ('choose') {
+      @if (canRecover()) {
+        <form class="step note" novalidate aria-labelledby="wizard-step-title" (submit)="recover($event, recoverPass)">
+          <h3 id="wizard-step-title" tabindex="-1">{{ tr('Recuperar con la contraseña del backup') }}</h3>
+          <p>
+            {{ tr('Los datos de este dispositivo traen la copia cifrada de tu clave y su certificado. Ingresá la contraseña del backup (la frase de acceso con la que creaste el certificado) y seguís usando el mismo certificado.') }}
+          </p>
+          <div class="field">
+            <label for="cw-recover">{{ tr('Contraseña del backup') }}</label>
+            <input
+              #recoverPass
+              id="cw-recover"
+              type="password"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              [attr.aria-invalid]="recoverError() ? 'true' : 'false'"
+              [attr.aria-describedby]="recoverError() ? 'cw-recover-error' : null"
+            />
+            <p id="cw-recover-error" class="error">{{ recoverError() }}</p>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+              {{ busy() ? tr('Recuperando la clave…') : tr('Recuperar clave') }}
+            </button>
+          </div>
+          <p class="visually-hidden" role="status">{{ busy() ? tr('Recuperando la clave…') : '' }}</p>
+        </form>
+      }
+      <form
+        class="step"
+        novalidate
+        [attr.aria-labelledby]="canRecover() ? 'wizard-choose-title' : 'wizard-step-title'"
+        (submit)="chooseNext($event)"
+      >
+        <h3 [id]="canRecover() ? 'wizard-choose-title' : 'wizard-step-title'" tabindex="-1">
+          {{ canRecover() ? tr('O obtené un certificado nuevo') : tr('¿Cómo querés obtener el certificado?') }}
+        </h3>
+        @if (replacing()) {
+          <div class="note warning">
+            <p>
+              {{ tr('Al adjuntar el certificado nuevo se reemplaza el actual. Hasta entonces se sigue usando el actual.') }}
+            </p>
+          </div>
+        }
+        <fieldset>
+          <legend class="visually-hidden">{{ tr('Origen de la clave') }}</legend>
+          <div class="choices">
+            <div class="choice">
+              <input
+                type="radio"
+                id="mode-generate"
+                name="mode"
+                value="generate"
+                [checked]="mode() === 'generate'"
+                (change)="setMode('generate')"
+              />
+              <label for="mode-generate">
+                {{ tr('Generar en este navegador (recomendado)') }}
+                <span class="detail">
+                  {{ tr('La clave privada se crea acá y nunca sale de este dispositivo. Descargás un pedido de certificado (CSR), lo cargás en AFIP y subís el certificado que te devuelve.') }}
+                </span>
+              </label>
+            </div>
+            <div class="choice">
+              <input
+                type="radio"
+                id="mode-import"
+                name="mode"
+                value="import"
+                [checked]="mode() === 'import'"
+                (change)="setMode('import')"
+              />
+              <label for="mode-import">
+                {{ tr('Ya tengo certificado y clave') }}
+                <span class="detail"
+                  >{{ tr('Subís el .crt y la clave privada (.key, PEM sin cifrar) que ya usás con AFIP.') }}</span
+                >
+              </label>
+            </div>
+          </div>
+        </fieldset>
+        @if (problem(); as message) {
+          <div id="wizard-problem" class="problem" role="alert" tabindex="-1">
+            <p>{{ message }}</p>
+          </div>
+        }
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" enterkeyhint="next">{{ tr('Continuar') }}</button>
+          @if (replacing()) {
+            <button type="button" class="btn" (click)="cancel()">{{ tr('Cancelar') }}</button>
+          }
+        </div>
+      </form>
+    }
+
+    @case ('passphrase') {
+      <form
+        class="step"
+        novalidate
+        aria-labelledby="wizard-step-title"
+        (submit)="onSecretSubmit($event)"
+      >
+        <h3 id="wizard-step-title" tabindex="-1">
+          {{ mode() === 'generate' ? tr('Alias y frase de acceso') : tr('Frase de acceso') }}
+        </h3>
+
+        @if (mode() === 'generate') {
+          <div class="field">
+            <label for="cw-alias">{{ tr('Alias del certificado') }}</label>
+            <p id="cw-alias-hint" class="hint">
+              {{ tr('El nombre del computador fiscal en AFIP. Letras sin acentos, números y guiones, hasta {0} caracteres.', maxAlias) }}
+            </p>
+            <input
+              id="cw-alias"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              [attr.aria-describedby]="describedBy('cw-alias-hint', 'cw-alias', secretForm.alias)"
+              [attr.aria-invalid]="errorOf(secretForm.alias) ? 'true' : 'false'"
+              [formField]="secretForm.alias"
+            />
+            <p id="cw-alias-error" class="error">{{ errorOf(secretForm.alias) }}</p>
+          </div>
+        }
+
+        <div class="note" id="cw-pass-about">
+          <p>
+            {{ tr('La frase cifra la copia de respaldo de tu clave privada, la que viaja en los backups. La vas a necesitar para restaurar la clave en otro dispositivo o después de borrar los datos del navegador.') }}
+          </p>
+          <p>
+            {{ tr('No se guarda en ningún lado: si la olvidás, no se puede recuperar. Anotala en un lugar seguro.') }}
+          </p>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="cw-pass">{{ tr('Frase de acceso') }}</label>
+            <button
+              type="button"
+              class="reveal"
+              aria-describedby="cw-reveal-warning"
+              [attr.aria-pressed]="reveal()"
+              (click)="reveal.set(!reveal())"
+            >
+              {{ tr('Mostrar frase') }}
+            </button>
+            <span id="cw-reveal-warning" class="visually-hidden"
+              >{{ tr('Muestra la frase en la pantalla.') }}</span
+            >
+          </div>
+          <p id="cw-pass-hint" class="hint">
+            {{ tr('Al menos {0} caracteres. Mejor varias palabras que una sola.', minChars) }}
+          </p>
+          <input
+            id="cw-pass"
+            autocomplete="new-password"
+            enterkeyhint="next"
+            [type]="reveal() ? 'text' : 'password'"
+            [attr.aria-describedby]="
+              describedBy('cw-pass-hint cw-pass-about', 'cw-pass', secretForm.passphrase)
+            "
+            [attr.aria-invalid]="errorOf(secretForm.passphrase) ? 'true' : 'false'"
+            [formField]="secretForm.passphrase"
+          />
+          <p id="cw-pass-error" class="error">{{ errorOf(secretForm.passphrase) }}</p>
+        </div>
+
+        <div class="field">
+          <label for="cw-confirm">{{ tr('Repetí la frase de acceso') }}</label>
+          <input
+            id="cw-confirm"
+            autocomplete="new-password"
+            enterkeyhint="done"
+            [type]="reveal() ? 'text' : 'password'"
+            [attr.aria-describedby]="errorOf(secretForm.confirm) ? 'cw-confirm-error' : null"
+            [attr.aria-invalid]="errorOf(secretForm.confirm) ? 'true' : 'false'"
+            [formField]="secretForm.confirm"
+          />
+          <p id="cw-confirm-error" class="error">{{ errorOf(secretForm.confirm) }}</p>
+        </div>
+
+        @if (problem(); as message) {
+          <div id="wizard-problem" class="problem" role="alert" tabindex="-1">
+            <p>{{ message }}</p>
+          </div>
+        }
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">
+            {{ mode() === 'generate'
+                ? busy()
+                  ? tr('Generando clave…')
+                  : tr('Generar clave y CSR')
+                : tr('Continuar') }}
+          </button>
+          <button
+            type="button"
+            class="btn"
+            [disabled]="busy()"
+            enterkeyhint="previous"
+            (click)="back('choose')"
+          >
+            {{ tr('Volver') }}
+          </button>
+        </div>
+        <p class="visually-hidden" role="status">{{ busy() && mode() === 'generate' ? tr('Generando clave…') : '' }}</p>
+      </form>
+    }
+
+    @case ('csr') {
+      <div class="step">
+        <h3 id="wizard-step-title" tabindex="-1">{{ tr('Pedí el certificado a AFIP') }}</h3>
+        @if (canRecover()) {
+          <div class="note">
+            <p>
+              {{ tr('Los datos de este dispositivo traen la copia cifrada de tu clave anterior. Si tenés su contraseña, podés seguir usando ese certificado en lugar de pedir uno nuevo.') }}
+            </p>
+            <div class="actions">
+              <button type="button" class="btn" (click)="back('choose')">{{ tr('Recuperar con la contraseña del backup') }}</button>
+            </div>
+          </div>
+        }
+        @if (hasActive()) {
+          <div class="note">
+            <p>
+              {{ tr('Hay un certificado nuevo esperando el .crt de AFIP. Hasta que lo adjuntes se sigue usando el actual.') }}
+            </p>
+          </div>
+        }
+        @if (csr(); as c) {
+          <p>
+            {{ tr('La clave nueva ya está guardada en este navegador. Descargá el pedido de certificado (CSR) para el alias') }}
+            <span class="mono">{{ c.alias }}</span> {{ tr('y seguí estos pasos en AFIP ({0}):', envLabel()) }}
+          </p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" (click)="downloadCsr()">
+              {{ tr('Descargar {0}.csr', c.alias) }}
+            </button>
+          </div>
+        } @else {
+          <p>
+            {{ tr('La clave ya está guardada en este navegador, pero el pedido de certificado (CSR) ya no está disponible. Si no lo tenés, descartá la clave nueva y generá otra.') }}
+          </p>
+        }
+        <ol class="guide">
+          @for (s of guide(); track $index) {
+            <li>{{ tr(s) }}</li>
+          }
+        </ol>
+
+        <form novalidate aria-labelledby="cw-attach-title" (submit)="attach($event)">
+          <h4 id="cw-attach-title">{{ tr('Subí el certificado') }}</h4>
+          <div class="field">
+            <label for="crt-file">{{ tr('Certificado de AFIP (.crt)') }}</label>
+            <p id="crt-hint" class="hint">
+              {{ tr('El archivo que guardaste en AFIP. Empieza con BEGIN CERTIFICATE.') }}
+            </p>
+            <input
+              id="crt-file"
+              name="certificate"
+              type="file"
+              accept=".crt,.pem,.cer"
+              [attr.aria-describedby]="crtError() ? 'crt-hint crt-error' : 'crt-hint'"
+              [attr.aria-invalid]="crtError() ? 'true' : 'false'"
+              (change)="pick($event, 'crt')"
+            />
+            <p id="crt-error" class="error">{{ crtError() }}</p>
+          </div>
+          @if (problem(); as message) {
+            <div id="wizard-problem" class="problem" role="alert" tabindex="-1">
+              <p>{{ message }}</p>
+            </div>
+          }
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+              {{ busy() ? tr('Revisando el certificado…') : tr('Adjuntar certificado') }}
+            </button>
+            @if (hasActive()) {
+              <button type="button" class="btn" [disabled]="busy()" (click)="cancel()">
+                {{ tr('Volver al certificado actual') }}
+              </button>
+            }
+            <button
+              type="button"
+              class="btn"
+              aria-describedby="cw-discard-hint"
+              [disabled]="busy()"
+              (click)="discard()"
+            >
+              {{ tr('Descartar la clave nueva') }}
+            </button>
+          </div>
+          <p id="cw-discard-hint" class="hint">
+            {{ tr('Si ya cargaste el CSR en AFIP y descartás la clave, el certificado que te dé AFIP ya no se va a poder usar.') }}
+          </p>
+          <p class="visually-hidden" role="status">{{ busy() ? tr('Revisando el certificado…') : '' }}</p>
+        </form>
+      </div>
+    }
+
+    @case ('upload') {
+      <form
+        class="step"
+        novalidate
+        aria-labelledby="wizard-step-title"
+        (submit)="importPair($event)"
+      >
+        <h3 id="wizard-step-title" tabindex="-1">{{ tr('Subí tu clave y tu certificado') }}</h3>
+        <div class="field">
+          <label for="key-file">{{ tr('Clave privada (.key)') }}</label>
+          <p id="key-hint" class="hint">
+            {{ tr('En formato PEM y sin cifrar: empieza con BEGIN PRIVATE KEY o BEGIN RSA PRIVATE KEY. Acá se vuelve a cifrar con tu frase.') }}
+          </p>
+          <input
+            id="key-file"
+            name="key"
+            type="file"
+            accept=".key,.pem"
+            [attr.aria-describedby]="keyError() ? 'key-hint key-error' : 'key-hint'"
+            [attr.aria-invalid]="keyError() ? 'true' : 'false'"
+            (change)="pick($event, 'key')"
+          />
+          <p id="key-error" class="error">{{ keyError() }}</p>
+        </div>
+        <div class="field">
+          <label for="crt-file">{{ tr('Certificado (.crt)') }}</label>
+          <p id="crt-hint" class="hint">
+            {{ tr('El certificado que AFIP emitió para esa clave. Empieza con BEGIN CERTIFICATE.') }}
+          </p>
+          <input
+            id="crt-file"
+            name="certificate"
+            type="file"
+            accept=".crt,.pem,.cer"
+            [attr.aria-describedby]="crtError() ? 'crt-hint crt-error' : 'crt-hint'"
+            [attr.aria-invalid]="crtError() ? 'true' : 'false'"
+            (change)="pick($event, 'crt')"
+          />
+          <p id="crt-error" class="error">{{ crtError() }}</p>
+        </div>
+        @if (problem(); as message) {
+          <div id="wizard-problem" class="problem" role="alert" tabindex="-1">
+            <p>{{ message }}</p>
+          </div>
+        }
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">
+            {{ busy() ? tr('Importando…') : tr('Importar clave y certificado') }}
+          </button>
+          <button type="button" class="btn" [disabled]="busy()" (click)="back('passphrase')">
+            {{ tr('Volver') }}
+          </button>
+        </div>
+        <p class="visually-hidden" role="status">{{ busy() ? tr('Importando…') : '' }}</p>
+      </form>
+    }
+
+    @default {
+      <!-- summary (a certificate is attached) and step 4 (test the connection) -->
+      <div class="step">
+        <h3 id="wizard-step-title" tabindex="-1">
+          {{ step() === 'test' ? tr('Certificado listo: probá la conexión') : tr('Certificado en uso') }}
+        </h3>
+        @if (csr(); as c) {
+          <div class="note pending">
+            <p class="note-title">{{ tr('Hay un certificado nuevo esperando el .crt') }}</p>
+            <p>
+              {{ tr('La clave nueva (alias') }} <span class="mono">{{ c.alias }}</span>{{ tr(') espera el certificado de AFIP. Hasta que lo adjuntes se sigue usando el certificado actual.') }}
+            </p>
+            <div class="actions">
+              <button type="button" class="btn" [disabled]="busy()" (click)="continuePending()">
+                {{ tr('Adjuntar el certificado nuevo') }}
+              </button>
+              <button type="button" class="btn" [disabled]="busy()" (click)="discard()">
+                {{ tr('Descartar la clave nueva') }}
+              </button>
+            </div>
+          </div>
+        }
+        @if (view(); as v) {
+          <dl class="cert">
+            <div>
+              <dt>{{ tr('Alias') }}</dt>
+              <dd class="mono">{{ v.alias }}</dd>
+            </div>
+            <div>
+              <dt>CUIT</dt>
+              <dd class="mono">{{ v.cuit }}</dd>
+            </div>
+            <div>
+              <dt>{{ tr('Válido') }}</dt>
+              <dd>{{ tr('del {0} al {1}', v.from, v.to) }}</dd>
+            </div>
+            <div class="wide">
+              <dt>{{ tr('Emisor') }}</dt>
+              <dd>{{ v.issuer }}</dd>
+            </div>
+          </dl>
+          @if (v.expired) {
+            <div class="problem">
+              <p>{{ tr('El certificado venció el {0}. Generá uno nuevo.', v.to) }}</p>
+            </div>
+          }
+          @if (v.cuitMismatch; as companyCuit) {
+            <div class="problem">
+              <p>
+                {{ tr('El certificado es del CUIT {0} y la empresa tiene el CUIT {1}. Corregí el CUIT de la empresa o reemplazá el certificado.', v.cuit, companyCuit) }}
+              </p>
+            </div>
+          }
+          @if (demo()) {
+            <p class="hint">
+              {{ tr('En la demo se usa un certificado autofirmado creado en tu navegador. El AFIP simulado lo acepta; el real, no.') }}
+            </p>
+          } @else if (v.selfSigned) {
+            <div class="note warning">
+              <p>
+                {{ tr('Es un certificado autofirmado: AFIP lo va a rechazar. Subí el .crt que te dio AFIP.') }}
+              </p>
+            </div>
+          }
+        }
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" [disabled]="testing()" (click)="test()">
+            {{ testing() ? tr('Probando…') : tr('Probar conexión') }}
+          </button>
+          @if (!demo()) {
+            <button type="button" class="btn" [disabled]="testing()" (click)="replace()">
+              {{ tr('Reemplazar certificado') }}
+            </button>
+          }
+          <p class="status" role="status">
+            @if (testing()) {
+              {{ tr('Probando la conexión con AFIP…') }}
+            } @else if (reportView(); as r) {
+              {{ r.allOk ? tr('Conexión con AFIP correcta.') : tr('La prueba encontró problemas.') }}
+            }
+          </p>
+        </div>
+
+        @if (reportView(); as r) {
+          <ul class="report" [attr.aria-label]="tr('Resultado de la prueba de conexión')">
+            <li [class.ok]="r.dummy === 'ok'">
+              <span class="mark" aria-hidden="true">{{ r.dummy === 'ok' ? '✓' : '✗' }}</span>
+              <span
+                >{{ tr('Servicio de facturación (FEDummy): {0}', r.dummy === 'ok' ? tr('responde') : tr('no responde')) }}</span
+              >
+            </li>
+            <li [class.ok]="r.login === 'ok'">
+              <span class="mark" aria-hidden="true">{{ r.login === 'ok' ? '✓' : '✗' }}</span>
+              <span>{{ tr('Inicio de sesión (WSAA): {0}', r.login === 'ok' ? tr('correcto') : tr('falló')) }}</span>
+            </li>
+            @if (r.login === 'ok') {
+              <li [class.ok]="r.usable.length > 0">
+                <span class="mark" aria-hidden="true">{{ r.usable.length ? '✓' : '–' }}</span>
+                <span>
+                  {{ tr('Puntos de venta habilitados:') }}
+                  @if (r.usable.length) {
+                    <span class="mono">{{ r.usable.join(', ') }}</span>
+                  } @else {
+                    {{ tr('ninguno') }}
+                  }
+                  @if (r.blocked.length) {
+                    {{ tr('(bloqueados o dados de baja:') }}
+                    <span class="mono">{{ r.blocked.join(', ') }}</span>)
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+          @if (r.message) {
+            <div class="problem">
+              <p>{{ r.message }}</p>
+            </div>
+          }
+        }
+        @if (problem(); as message) {
+          <div id="wizard-problem" class="problem" role="alert" tabindex="-1">
+            <p>{{ message }}</p>
+          </div>
+        }
+      </div>
+    }
+  }
+}

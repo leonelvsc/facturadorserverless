@@ -1,0 +1,308 @@
+<div class="page sync">
+  <header class="page-head">
+    <div>
+      <h1>{{ tr('Cajas') }}</h1>
+      <p class="lead">
+        {{ tr('Las cajas de un mismo negocio comparten productos, clientes y comprobantes. Cada caja sigue funcionando sin internet y factura con su propio punto de venta.') }}
+      </p>
+      <p class="status" role="status">{{ notice() }}</p>
+    </div>
+  </header>
+
+  @if (sync.status() === 'off') {
+    <section class="card" aria-labelledby="on-title">
+      <h2 id="on-title" tabindex="-1" #onTitle>{{ tr('Activar la sincronización') }}</h2>
+      @if (demo()) {
+        <p class="hint">
+          {{ tr('En la demo, la otra caja («Caja 2 (simulada)») funciona dentro de tu navegador: al activar la sincronización vas a ver su producto nuevo, su cliente y sus comprobantes.') }}
+        </p>
+      } @else {
+        <p class="hint">
+          {{ tr('Los cambios viajan cifrados con una clave que solo tienen tus cajas. El servidor guarda los paquetes cifrados y no puede leerlos.') }}
+        </p>
+      }
+      <form novalidate (submit)="onSubmit($event)">
+        <div class="field">
+          <label for="sync-name">{{ tr('Nombre de esta caja') }}</label>
+          <p id="sync-name-hint" class="hint">{{ tr('Así la ven las otras cajas. Por ejemplo: Caja mostrador.') }}</p>
+          <input
+            id="sync-name"
+            type="text"
+            autocomplete="off"
+            [attr.aria-describedby]="errorOf(form.name) ? 'sync-name-hint sync-name-error' : 'sync-name-hint'"
+            [attr.aria-invalid]="errorOf(form.name) ? 'true' : 'false'"
+            [formField]="form.name"
+          />
+          <p id="sync-name-error" class="error">{{ errorOf(form.name) }}</p>
+        </div>
+
+        <fieldset>
+          <legend>{{ tr('¿Otra caja de este negocio ya sincroniza?') }}</legend>
+          <p id="sync-mode-error" class="error">{{ errorOf(form.mode) }}</p>
+          <div class="choices">
+            <div class="choice">
+              <input
+                type="radio"
+                id="sync-create"
+                value="create"
+                [attr.aria-describedby]="errorOf(form.mode) ? 'sync-mode-error' : null"
+                [formField]="form.mode"
+              />
+              <label for="sync-create">
+                {{ tr('Crear un grupo nuevo') }}
+                <span class="detail">{{ tr('No, esta es la primera caja que sincroniza.') }}</span>
+              </label>
+            </div>
+            <div class="choice">
+              <input
+                type="radio"
+                id="sync-join"
+                value="join"
+                [attr.aria-describedby]="errorOf(form.mode) ? 'sync-mode-error' : null"
+                [formField]="form.mode"
+              />
+              <label for="sync-join">
+                {{ tr('Unirse a un grupo') }}
+                <span class="detail">{{ tr('Sí: vas a necesitar el código de vinculación de esa caja.') }}</span>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        @if (joining()) {
+          <div class="field">
+            <label for="sync-code">{{ tr('Código de vinculación') }}</label>
+            <p id="sync-code-hint" class="hint">{{ tr('Está en la otra caja, en esta misma página, con «Mostrar código».') }}</p>
+            <input
+              id="sync-code"
+              type="text"
+              class="mono"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              [attr.aria-describedby]="errorOf(form.code) ? 'sync-code-hint sync-code-error' : 'sync-code-hint'"
+              [attr.aria-invalid]="errorOf(form.code) ? 'true' : 'false'"
+              [formField]="form.code"
+            />
+            <p id="sync-code-error" class="error">{{ errorOf(form.code) }}</p>
+          </div>
+        }
+
+        @if (problem(); as message) {
+          <div class="problem" role="alert"><p>{{ message }}</p></div>
+        }
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ tr('Activar sincronización') }}</button>
+          <p class="status" role="status">{{ busy() ? tr('Activando la sincronización…') : '' }}</p>
+        </div>
+      </form>
+    </section>
+  } @else {
+    <section class="card" aria-labelledby="state-title">
+      <h2 id="state-title" tabindex="-1" #stateTitle>{{ tr('Estado') }}</h2>
+      <dl class="facts">
+        <dt>{{ tr('Sincronización') }}</dt>
+        <dd>{{ statusLabel() }}</dd>
+        <dt>{{ tr('Última sincronización') }}</dt>
+        <dd>
+          @if (sync.lastSyncAt(); as last) {
+            {{ last | date: 'dd/MM/yyyy HH:mm' }}
+          } @else {
+            {{ tr('Todavía no') }}
+          }
+        </dd>
+        <dt>{{ tr('Cambios sin enviar') }}</dt>
+        <dd>{{ sync.pending() }}</dd>
+        @if (fingerprint.hasValue()) {
+          <dt>{{ tr('Huella del grupo') }}</dt>
+          <dd class="mono">{{ fingerprint.value() }}</dd>
+        }
+      </dl>
+      @if (sync.lastError(); as message) {
+        <div class="alert" role="alert"><p>{{ message }}</p></div>
+      }
+      @if (sync.historyExpired()) {
+        <div class="note warning" role="status"><p>{{ tr(historyExpired) }}</p></div>
+      }
+      @if (live.clockOff()) {
+        <div class="note warning" role="status"><p>{{ tr(clockOffText) }}</p></div>
+      }
+      @if (waitingText(); as text) {
+        <div class="note" role="status"><p>{{ text }}</p></div>
+      }
+      @if (!sync.leader()) {
+        <p class="hint">
+          {{ tr('Otra pestaña de Facturador se encarga de sincronizar y acá ves su estado. «Sincronizar ahora» le pide que sincronice.') }}
+        </p>
+      } @else {
+        <p class="hint">{{ tr('Se sincroniza sola cada 30 segundos mientras Facturador está abierto y hay internet.') }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="btn" [disabled]="sync.status() === 'syncing'" (click)="syncNow()">{{ tr('Sincronizar ahora') }}</button>
+      </div>
+      <p class="live-link"><a routerLink="/cajas/en-vivo">{{ tr('Ver cajas en vivo') }}</a></p>
+    </section>
+
+    <section class="card" aria-labelledby="code-title">
+      <h2 id="code-title">{{ tr('Código de vinculación') }}</h2>
+      <p class="hint">
+        {{ tr('Para sumar otra caja, elegí «Unirse a un grupo» en esa caja e ingresá este código. Quien tenga el código puede leer lo que se sincroniza: pasalo solo a las cajas de tu negocio.') }}
+      </p>
+      <div class="actions">
+        <button type="button" class="btn" aria-controls="sync-code-value" [attr.aria-expanded]="code() !== null" (click)="toggleCode()">
+          {{ code() !== null ? tr('Ocultar código') : tr('Mostrar código') }}
+        </button>
+        @if (code() !== null) {
+          <button type="button" class="btn" (click)="copyCode()">{{ tr('Copiar código') }}</button>
+        }
+      </div>
+      <div id="sync-code-value">
+        @if (code(); as c) {
+          <p class="pairing-code mono">{{ c }}</p>
+        }
+      </div>
+      <p class="status" role="status">{{ codeStatus() }}</p>
+    </section>
+
+    <app-pair-host />
+
+    <!-- Not a landmark itself: the table's scrollable region below is the one labelled "Cajas del grupo". -->
+    <section class="card">
+      <h2 id="regs-title">{{ tr('Cajas del grupo') }}</h2>
+      @for (d of duplicates(); track d.pv) {
+        <div class="note warning">
+          <p class="note-title">{{ tr('{0} usan el punto de venta {1}.', d.names, formatPv(d.pv)) }}</p>
+          <p>
+            {{ tr('Cada caja tiene que facturar con su propio punto de venta, o AFIP rechaza los números repetidos. Cambiá el de una de ellas en') }} <a routerLink="/configuracion">{{ tr('Configuración') }}</a>.
+          </p>
+        </div>
+      }
+      @if (sync.registers().length) {
+        <div class="table-wrapper" role="region" aria-labelledby="regs-title" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ tr('Caja') }}</th>
+                <th scope="col">{{ tr('Punto de venta') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of sync.registers(); track r.registerId) {
+                <tr>
+                  <th scope="row">
+                    {{ r.name }}
+                    @if (r.self) {
+                      <span class="badge ok">{{ tr('Esta caja') }}</span>
+                    }
+                  </th>
+                  <td [attr.data-label]="tr('Punto de venta')">
+                    @if (r.puntoVenta !== null) {
+                      <span class="mono">{{ formatPv(r.puntoVenta) }}</span>
+                    } @else {
+                      {{ tr('Sin punto de venta') }}
+                    }
+                    @if (repeated(r)) {
+                      <span class="badge warn">{{ tr('Repetido') }}</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="hint">{{ tr('Todavía no hay cajas para mostrar.') }}</p>
+      }
+      @if (sync.registers().length === 1) {
+        <p class="hint">{{ tr('Por ahora solo está esta caja. Las otras aparecen acá después de su primera sincronización.') }}</p>
+      }
+    </section>
+
+    @if (sync.undecryptable(); as n) {
+      <div class="note warning">
+        <p>
+          {{ n === 1 ? tr('1 paquete del buzón no se pudo descifrar con la clave de este grupo.') : tr('{0} paquetes del buzón no se pudieron descifrar con la clave de este grupo.', n) }}
+          {{ tr('Puede haber otra caja de este CUIT en un grupo distinto: todas las cajas tienen que usar el mismo código de vinculación.') }}
+        </p>
+      </div>
+    }
+
+    @if (sync.unsigned()) {
+      <div class="note warning">
+        <p>
+          {{ tr('Una caja de este grupo todavía usa la versión anterior de Facturador, y sus cambios no llegan a esta. Abrí Facturador en las otras cajas para que se actualicen.') }}
+        </p>
+      </div>
+    }
+
+    @if (refused().length) {
+      <section class="card" aria-labelledby="sync-conflicts">
+        <h2 id="sync-conflicts">{{ tr('Cambios que no se copiaron') }}</h2>
+        <p class="hint">{{ tr('Llegaron de otras cajas pero no se pudieron copiar en esta. Cada uno se informa una sola vez.') }}</p>
+        <ul class="conflicts">
+          <!-- By position: two conflicts can carry the same register and seq, or none (seq null). -->
+          @for (c of refused(); track $index) {
+            @let line = conflictLine(c);
+            <li><strong>{{ line.kind }}</strong> {{ tr('de {0}: {1}', line.from, line.text) }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (replacedPrices().length) {
+      <section class="card" aria-labelledby="sync-prices">
+        <h2 id="sync-prices">{{ tr('Precios que se reemplazaron') }}</h2>
+        <p class="hint">{{ tr('Dos cajas cambiaron el mismo precio casi a la vez; quedó el cambio más reciente.') }}</p>
+        <ul class="conflicts">
+          @for (c of replacedPrices(); track $index) {
+            @let line = conflictLine(c);
+            <li><strong>{{ line.kind }}</strong> {{ tr('de {0}: {1}', line.from, line.text) }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="card" aria-labelledby="off-title">
+      <h2 id="off-title">{{ tr('Desactivar la sincronización') }}</h2>
+      <p class="hint">
+        {{ tr('Para que esta caja deje de sincronizar, o para pasarla a otro grupo, a otro entorno de AFIP o a otro CUIT. Lo que ya llegó de las otras cajas se queda acá.') }}
+      </p>
+      <div class="actions">
+        <button type="button" class="btn btn-danger" (click)="askTurnOff()">{{ tr(turnOffLabel) }}</button>
+      </div>
+    </section>
+  }
+
+  <dialog
+    #offDialog
+    class="modal"
+    aria-labelledby="off-dialog-title"
+    aria-describedby="off-dialog-desc"
+    [attr.closedby]="offBusy() ? 'none' : 'closerequest'"
+    (cancel)="refuseCloseWhileBusy($event)"
+  >
+    <div class="head"><h2 id="off-dialog-title">{{ tr('¿Desactivar la sincronización en esta caja?') }}</h2></div>
+    <div class="body">
+      <div id="off-dialog-desc" class="consequences">
+        <p>
+          {{ tr('Esta caja deja de enviar y de recibir cambios. Los productos, clientes y comprobantes que llegaron de las otras cajas se quedan en esta caja, y las otras cajas siguen sincronizando entre ellas.') }}
+        </p>
+        @if (unsent(); as line) {
+          <p>{{ line }}</p>
+        }
+        <p>
+          {{ tr('También se borra de este dispositivo la clave del grupo. Para volver a sincronizar vas a tener que crear un grupo nuevo o unirte con el código de vinculación de otra caja del grupo.') }}
+        </p>
+      </div>
+      @if (offProblem(); as message) {
+        <div class="problem" role="alert"><p>{{ message }}</p></div>
+      }
+      <div class="actions">
+        <button type="button" class="btn" autofocus [disabled]="offBusy()" (click)="closeOffDialog()">{{ tr('Cancelar') }}</button>
+        <button type="button" class="btn btn-danger" [disabled]="offBusy()" (click)="turnOff()">{{ tr('Desactivar') }}</button>
+      </div>
+      <p class="status" role="status">{{ offBusy() ? tr('Desactivando la sincronización…') : '' }}</p>
+    </div>
+  </dialog>
+</div>

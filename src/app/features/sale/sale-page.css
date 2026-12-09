@@ -1,0 +1,238 @@
+/* Fills the shell's main area; size containment keeps the long product list from growing it. */
+:host {
+  --handle-h: 60px;
+  display: block;
+  block-size: 100%;
+  contain: size;
+}
+
+.sale {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 16px;
+  block-size: 100%;
+  min-block-size: 32rem;
+}
+
+.catalog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  min-block-size: 0;
+}
+
+.checkout {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.checkout-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-block-size: 0;
+}
+.ticket {
+  flex: 0 1 auto;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: auto;
+}
+.go {
+  flex: 1 1 9rem;
+  min-block-size: 44px;
+}
+.sheet-handle,
+.scrim {
+  display: none;
+}
+
+/* Top bar pills: this template renders inside the top bar. */
+.pill {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 36px;
+  min-inline-size: 0;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--sheet-raised);
+  color: var(--ink);
+  font: 500 13px var(--font-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pill:hover {
+  border-color: var(--graphite);
+}
+.pill-client {
+  flex: 0 1 auto;
+  max-inline-size: 15rem;
+}
+.pill-count {
+  flex: none;
+}
+/* The caja's text-only pills: never narrower than their text (the top bar wraps them to a new line instead). */
+.pill-caja {
+  flex: none;
+  padding-inline: 10px;
+}
+a.pill {
+  text-decoration: none;
+}
+.pill-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.banner {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--alert);
+  border-radius: 8px;
+  background: var(--sheet-raised);
+  color: var(--alert);
+  font-weight: 600;
+}
+
+.banner-lock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  justify-content: space-between;
+}
+
+.banner-lock p {
+  margin: 0;
+}
+
+.notice {
+  position: fixed;
+  inset-block-end: 20px;
+  inset-inline-start: 50%;
+  z-index: 30;
+  max-inline-size: calc(100vw - 2rem);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+  translate: -50% 0;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+}
+.notice:empty {
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .pill kbd,
+  .go kbd {
+    display: none;
+  }
+}
+
+/* Phones and narrow tablets: the ticket becomes a bottom sheet that shows the total. */
+@media (width < 900px) {
+  :host {
+    block-size: auto;
+    contain: none;
+  }
+  .sale {
+    display: block;
+    min-block-size: 0;
+    padding-block-end: calc(var(--handle-h) + 16px);
+  }
+  .catalog {
+    grid-template-rows: auto auto;
+  }
+  .pill-count {
+    display: none;
+  }
+  .pill-client {
+    max-inline-size: 45%;
+  }
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    background: rgb(10 18 30 / 0.4);
+  }
+  .checkout {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 20;
+    max-block-size: 88dvh;
+    border: 1px solid var(--rule);
+    border-block-end: 0;
+    border-radius: 16px 16px 0 0;
+    background: var(--sheet);
+    box-shadow: 0 -10px 30px rgb(0 0 0 / 0.18);
+    translate: 0 calc(100% - var(--handle-h) - env(safe-area-inset-bottom, 0px));
+    transition: translate 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sheet-open .checkout {
+    translate: 0 0;
+  }
+  .sheet-handle {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    flex: none;
+    position: relative;
+    block-size: var(--handle-h);
+    padding: 10px 18px 0;
+    border: 0;
+    border-radius: 16px 16px 0 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .grip {
+    position: absolute;
+    inset-block-start: 7px;
+    inset-inline-start: 50%;
+    inline-size: 40px;
+    block-size: 4px;
+    border-radius: 2px;
+    background: var(--rule);
+    translate: -50% 0;
+  }
+  .handle-label {
+    color: var(--graphite);
+    font-size: 14px;
+  }
+  .handle-total {
+    font-size: 20px;
+    font-weight: 750;
+    font-stretch: 110%;
+  }
+  .checkout-body {
+    padding: 4px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .notice {
+    inset-block-end: calc(var(--handle-h) + 16px);
+  }
+}
+@media (width < 900px) and (prefers-reduced-motion: reduce) {
+  .checkout {
+    transition: none;
+  }
+}
